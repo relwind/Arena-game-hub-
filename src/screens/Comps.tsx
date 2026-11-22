@@ -180,17 +180,23 @@ export function CompCover({ small, img }: { small?: boolean; img?: string | null
   return (
     <div style={{ height: small ? 90 : 120, borderRadius: 16, marginBottom: 10, position: 'relative', overflow: 'hidden', border: '1px solid var(--line)',
       background: img ? `center/cover url(${img})` : `
-        radial-gradient(260px 160px at 18% 15%, #35d0ff22, transparent 65%),
-        radial-gradient(320px 200px at 85% 110%, #1c7a3f55, transparent 60%),
-        linear-gradient(160deg,#0a1233 10%,#0d1a4a 55%,#0b2a2e 100%)` }}>
+        radial-gradient(260px 160px at 15% 10%, #35d0ff26, transparent 60%),
+        linear-gradient(135deg,#131b4a 0%,#241157 48%,#1a0f3d 100%)` }}>
       {!img && <>
-        <div style={{ position: 'absolute', inset: 0, opacity: .5, pointerEvents: 'none',
-          backgroundImage: 'linear-gradient(#1e2e5a44 1px,transparent 1px),linear-gradient(90deg,#1e2e5a44 1px,transparent 1px)',
-          backgroundSize: '28px 28px', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 90%)', maskImage: 'linear-gradient(to bottom, black, transparent 90%)' }} />
-        <div style={{ position: 'absolute', left: '50%', bottom: -120, width: 380, height: 380, transform: 'translateX(-50%)', borderRadius: '50%', border: '1.5px solid #35d0ff3d', pointerEvents: 'none' }}>
-          <div style={{ position: 'absolute', left: '50%', top: 0, width: 1.5, height: '100%', background: '#35d0ff3d', transform: 'translateX(-50%)' }} />
-        </div>
-        <div className="row" style={{ position: 'absolute', left: 14, bottom: 12, gap: 10 }}><GameArt size={small ? 32 : 40} /><b style={{ fontFamily: 'var(--display)', letterSpacing: '.03em', fontSize: small ? 13 : undefined, textShadow: '0 2px 8px #000a' }}>eFootball Mobile</b></div>
+        <div style={{ position: 'absolute', inset: 0, opacity: .3, pointerEvents: 'none',
+          backgroundImage: 'linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px)',
+          backgroundSize: '26px 26px', WebkitMaskImage: 'linear-gradient(to left, black, transparent 55%)', maskImage: 'linear-gradient(to left, black, transparent 55%)' }} />
+        <div style={{ position: 'absolute', top: '-40%', right: '-18%', width: '46%', height: '220%', background: 'linear-gradient(100deg,#F5B83D,#FFD873)', transform: 'rotate(18deg)', opacity: .92, pointerEvents: 'none' }} />
+        <svg viewBox="0 0 60 104" preserveAspectRatio="xMidYMax meet" aria-hidden="true"
+          style={{ position: 'absolute', right: small ? 6 : 10, bottom: small ? -2 : -4, width: small ? 56 : 72, height: small ? 98 : 124, opacity: .95, filter: 'drop-shadow(0 4px 10px #0009)' }}>
+          <circle cx="31" cy="14" r="8" fill="#0E1630" />
+          <path d="M24 21c2-2 5-3 7-3s5 1 7 3l3 16-5 2-2-12-2 3 1 22-8 1-2-21-3 10-6-1 3-18 7-2z" fill="#0E1630" />
+          <path d="M22 41l-10 20 5 3 9-15z" fill="#0E1630" />
+          <path d="M38 41l9 10 6-3-8-13z" fill="#0E1630" />
+          <path d="M19 59l-9 16 6 3 9-15z" fill="#0E1630" />
+          <path d="M23 60l6 24-7 2-8-22z" fill="#1a2550" />
+        </svg>
+        <div className="row" style={{ position: 'absolute', left: 14, bottom: 12, gap: 10, zIndex: 2 }}><GameArt size={small ? 32 : 40} /><b style={{ fontFamily: 'var(--display)', letterSpacing: '.03em', fontSize: small ? 13 : undefined, textShadow: '0 2px 8px #000a' }}>eFootball Mobile</b></div>
       </>}
     </div>
   )

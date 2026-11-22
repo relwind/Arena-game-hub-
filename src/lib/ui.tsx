@@ -164,22 +164,28 @@ export async function namesOf(ids: (string | null | undefined)[]): Promise<Recor
 
 export function GameArt({ size = 54 }: { size?: number }) {
   const uid = useId()
-  const ring = `gbr${uid}`, glow = `gbg${uid}`
+  const fill = `gbf${uid}`, ring = `gbr${uid}`, glow = `gbg${uid}`
   return (
-    <svg viewBox="0 0 44 44" width={size} height={size} style={{ flex: 'none' }} aria-hidden="true">
+    <svg viewBox="0 0 60 60" width={size} height={size} style={{ flex: 'none' }} aria-hidden="true">
       <defs>
-        <linearGradient id={ring} x1="0%" y1="100%" x2="0%" y2="0%">
+        <radialGradient id={fill} cx="35%" cy="30%" r="75%">
+          <stop offset="0%" stopColor="#1c2a66" /><stop offset="100%" stopColor="#0E1630" />
+        </radialGradient>
+        <linearGradient id={ring} x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#2F7BFF" /><stop offset="100%" stopColor="#35D0FF" />
         </linearGradient>
         <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          <feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
         </filter>
       </defs>
-      <circle cx="22" cy="22" r="20" fill="#0E1630" stroke={`url(#${ring})`} strokeWidth="2.2" filter={`url(#${glow})`} />
-      <circle cx="22" cy="22" r="13" fill="#E8EEFF" />
-      <path d="M22 11.5 27 15.2 25.2 21 18.8 21 17 15.2Z" fill="#0E1630" />
-      <path d="M22 11.5v-2M27 15.2l5-1.6M25.2 21l3 4.3M18.8 21l-3 4.3M17 15.2l-5-1.6" stroke="#0E1630" strokeWidth="1.3" strokeLinecap="round" />
-      <circle cx="30" cy="14" r="2" fill="#F5B83D" />
+      <circle cx="30" cy="30" r="27" fill={`url(#${fill})`} stroke={`url(#${ring})`} strokeWidth="2.6" filter={`url(#${glow})`} />
+      <circle cx="30" cy="30" r="27" fill="none" stroke="#F5B83D" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
+      <g fill="none" stroke="#E8EEFF" strokeWidth="1.6" strokeLinecap="round" opacity=".9">
+        <path d="M30 14v10M30 36v10M14 30h10M36 30h10" />
+        <path d="M19 19l7 7M34 34l7 7M41 19l-7 7M26 34l-7 7" />
+      </g>
+      <circle cx="30" cy="30" r="6" fill="#E8EEFF" />
+      <path d="M30 26l3.5 2.6-1.3 4.1h-4.4l-1.3-4.1Z" fill="#0E1630" />
     </svg>
   )
 }
