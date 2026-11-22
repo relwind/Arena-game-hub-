@@ -7,11 +7,18 @@
   --display:'Chakra Petch','Trebuchet MS',sans-serif; --body:'Barlow','Segoe UI',sans-serif;
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-html,body{height:auto}
+/* Rend l'appli "native" plutôt qu'un site web dans un cadre : pas de sélection de texte façon
+   navigateur, pas de surbrillance bleue au toucher, pas de menu "copier/partager" au clic long,
+   pas de rebond élastique en bout de liste, pas de zoom par pincement. */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{height:auto;overscroll-behavior-y:none}
 body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.45;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0;
-  background-image:radial-gradient(900px 420px at 50% -120px,#10265e55,transparent 70%)}
+  background-image:radial-gradient(900px 420px at 50% -120px,#10265e55,transparent 70%);
+  -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+button,a,.item,.chip,.tabbar button{touch-action:manipulation}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
 #app{max-width:440px;margin:0 auto;min-height:100vh;position:relative}
 h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:.01em;text-wrap:balance}
 h1{font-size:26px}h2{font-size:19px}h3{font-size:16px}
