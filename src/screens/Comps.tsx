@@ -179,10 +179,19 @@ function CompIcons({ c }: { c: any }) {
 export function CompCover({ small, img }: { small?: boolean; img?: string | null }) {
   return (
     <div style={{ height: small ? 90 : 120, borderRadius: 16, marginBottom: 10, position: 'relative', overflow: 'hidden', border: '1px solid var(--line)',
-      background: img ? `center/cover url(${img})` : 'linear-gradient(#0a1233,#0d1a4a 55%,#0c4d2d 55%,#0f5a34)' }}>
-      {!img && <><div style={{ position: 'absolute', left: 14, top: 14, width: 26, height: 26, borderRadius: '50%', background: '#fff', filter: 'blur(9px)', opacity: .8 }} />
-      <div style={{ position: 'absolute', right: 14, top: 14, width: 26, height: 26, borderRadius: '50%', background: '#fff', filter: 'blur(9px)', opacity: .8 }} />
-      <div className="row" style={{ position: 'absolute', left: 14, bottom: 12 }}><GameArt size={44} /><b style={{ fontFamily: 'var(--display)' }}>eFootball Mobile</b></div></>}
+      background: img ? `center/cover url(${img})` : `
+        radial-gradient(260px 160px at 18% 15%, #35d0ff22, transparent 65%),
+        radial-gradient(320px 200px at 85% 110%, #1c7a3f55, transparent 60%),
+        linear-gradient(160deg,#0a1233 10%,#0d1a4a 55%,#0b2a2e 100%)` }}>
+      {!img && <>
+        <div style={{ position: 'absolute', inset: 0, opacity: .5, pointerEvents: 'none',
+          backgroundImage: 'linear-gradient(#1e2e5a44 1px,transparent 1px),linear-gradient(90deg,#1e2e5a44 1px,transparent 1px)',
+          backgroundSize: '28px 28px', WebkitMaskImage: 'linear-gradient(to bottom, black, transparent 90%)', maskImage: 'linear-gradient(to bottom, black, transparent 90%)' }} />
+        <div style={{ position: 'absolute', left: '50%', bottom: -120, width: 380, height: 380, transform: 'translateX(-50%)', borderRadius: '50%', border: '1.5px solid #35d0ff3d', pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: '50%', top: 0, width: 1.5, height: '100%', background: '#35d0ff3d', transform: 'translateX(-50%)' }} />
+        </div>
+        <div className="row" style={{ position: 'absolute', left: 14, bottom: 12, gap: 10 }}><GameArt size={small ? 32 : 40} /><b style={{ fontFamily: 'var(--display)', letterSpacing: '.03em', fontSize: small ? 13 : undefined, textShadow: '0 2px 8px #000a' }}>eFootball Mobile</b></div>
+      </>}
     </div>
   )
 }

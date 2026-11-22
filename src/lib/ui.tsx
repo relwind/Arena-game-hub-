@@ -163,15 +163,23 @@ export async function namesOf(ids: (string | null | undefined)[]): Promise<Recor
 }
 
 export function GameArt({ size = 54 }: { size?: number }) {
+  const uid = useId()
+  const ring = `gbr${uid}`, glow = `gbg${uid}`
   return (
-    <svg viewBox="0 0 54 54" width={size} height={size} style={{ flex: 'none', borderRadius: 12 }} aria-hidden="true">
-      <rect width="54" height="54" rx="12" fill="#1c7a3f" />
-      <path d="M2 27h50M27 2v50" stroke="#ffffff33" strokeWidth="1" />
-      <rect x="6" y="6" width="42" height="42" rx="11" fill="#241157" />
-      <circle cx="19" cy="17" r="3" fill="#35D0FF" /><circle cx="14" cy="40" r="5" fill="#d946ef" /><circle cx="40" cy="14" r="2.5" fill="#35D0FF" />
-      <circle cx="27" cy="27" r="13" fill="#fff" />
-      <path d="M27 21l5 3.6-1.9 5.8h-6.2L22 24.6z" fill="#241157" />
-      <path d="M27 21v-6M32 24.6l5.6-1.8M30.1 30.4l3.4 4.8M23.9 30.4l-3.4 4.8M22 24.6l-5.6-1.8" stroke="#241157" strokeWidth="1.6" strokeLinecap="round" />
+    <svg viewBox="0 0 44 44" width={size} height={size} style={{ flex: 'none' }} aria-hidden="true">
+      <defs>
+        <linearGradient id={ring} x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stopColor="#2F7BFF" /><stop offset="100%" stopColor="#35D0FF" />
+        </linearGradient>
+        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
+          <feGaussianBlur stdDeviation="2.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
+      </defs>
+      <circle cx="22" cy="22" r="20" fill="#0E1630" stroke={`url(#${ring})`} strokeWidth="2.2" filter={`url(#${glow})`} />
+      <circle cx="22" cy="22" r="13" fill="#E8EEFF" />
+      <path d="M22 11.5 27 15.2 25.2 21 18.8 21 17 15.2Z" fill="#0E1630" />
+      <path d="M22 11.5v-2M27 15.2l5-1.6M25.2 21l3 4.3M18.8 21l-3 4.3M17 15.2l-5-1.6" stroke="#0E1630" strokeWidth="1.3" strokeLinecap="round" />
+      <circle cx="30" cy="14" r="2" fill="#F5B83D" />
     </svg>
   )
 }
