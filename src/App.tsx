@@ -4,6 +4,7 @@ import { startPush, onPushNotificationTapped } from './lib/push'
 import { onArenaEndRequested } from './lib/overlay'
 import { sb } from './lib/supabase'
 import { Ctx, Route, Spin, q } from './lib/ui'
+import { useT } from './lib/i18n'
 import { Splash, Login, Signup, Verify, OnbProfile, OnbPrefs, Valid } from './screens/Auth'
 import { Home } from './screens/Home'
 import { Comps, CompDetail, CompCreate, MyComps } from './screens/Comps'
@@ -17,12 +18,12 @@ import { Messages, Conv } from './screens/Messages'
 import { CompManage } from './screens/Manage'
 import { Live, Watch } from './screens/Live'
 
-const TABS: { name: string; label: string; icon: string }[] = [
-  { name: 'home', label: 'Accueil', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
-  { name: 'play', label: 'Jouer', icon: 'M2 7h20v11H2zM7 10v5M5 12.5h4M16 11h.01M18 14h.01' },
-  { name: 'comps', label: 'Compétitions', icon: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8' },
-  { name: 'live', label: 'Live', icon: 'M12 10a2 2 0 100 4 2 2 0 000-4zM7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.8 4.8a10 10 0 000 14.4M19.2 4.8a10 10 0 010 14.4' },
-  { name: 'me', label: 'Profil', icon: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6' },
+const TABS: { name: string; key: string; label: string; icon: string }[] = [
+  { name: 'home', key: 'tab.home', label: 'Accueil', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
+  { name: 'play', key: 'tab.play', label: 'Jouer', icon: 'M2 7h20v11H2zM7 10v5M5 12.5h4M16 11h.01M18 14h.01' },
+  { name: 'comps', key: 'tab.comps', label: 'Compétitions', icon: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8' },
+  { name: 'live', key: 'tab.live', label: 'Live', icon: 'M12 10a2 2 0 100 4 2 2 0 000-4zM7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.8 4.8a10 10 0 000 14.4M19.2 4.8a10 10 0 010 14.4' },
+  { name: 'me', key: 'tab.me', label: 'Profil', icon: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6' },
 ]
 const TAB_NAMES = TABS.map((t) => t.name)
 const SECTION: Record<string, string> = {
@@ -32,6 +33,7 @@ const SECTION: Record<string, string> = {
 }
 
 export default function App() {
+  const { t } = useT()
   const [session, setSession] = useState<any>(undefined)
   const [me, setMe] = useState<any>(null)
   const [stack, setStack] = useState<Route[]>([{ name: 'splash' }])
@@ -187,10 +189,10 @@ export default function App() {
       <div key={key}>{view}</div>
       {showTabs && (
         <nav className="tabbar">
-          {TABS.map((t) => (
-            <button key={t.name} className={section === t.name ? 'on' : ''} onClick={() => nav.tab(t.name)}>
-              <svg viewBox="0 0 24 24"><path d={t.icon} /></svg>
-              {t.label}
+          {TABS.map((tb) => (
+            <button key={tb.name} className={section === tb.name ? 'on' : ''} onClick={() => nav.tab(tb.name)}>
+              <svg viewBox="0 0 24 24"><path d={tb.icon} /></svg>
+              {t(tb.key, tb.label)}
             </button>
           ))}
         </nav>

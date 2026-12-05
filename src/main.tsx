@@ -2,6 +2,7 @@ import React from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 import App from './App'
+import { LangProvider } from './lib/i18n'
 
 // Échelle d'affichage : base = largeur de référence 360 px (celle de l'artefact), puis un
 // multiplicateur choisi par l'utilisateur (Profil > Taille du texte).
@@ -23,4 +24,4 @@ fit()
 window.addEventListener('resize', fit)
 window.addEventListener('orientationchange', fit)
 
-createRoot(document.getElementById('app')!).render(<App />)
+createRoot(document.getElementById('app')!).render(<LangProvider><App /></LangProvider>)

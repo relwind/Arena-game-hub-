@@ -164,28 +164,23 @@ export async function namesOf(ids: (string | null | undefined)[]): Promise<Recor
 
 export function GameArt({ size = 54 }: { size?: number }) {
   const uid = useId()
-  const fill = `gbf${uid}`, ring = `gbr${uid}`, glow = `gbg${uid}`
+  const bg = `gib${uid}`, stripe = `gis${uid}`
   return (
-    <svg viewBox="0 0 60 60" width={size} height={size} style={{ flex: 'none' }} aria-hidden="true">
+    <svg viewBox="0 0 54 54" width={size} height={size} style={{ flex: 'none', borderRadius: 12 }} aria-hidden="true">
       <defs>
-        <radialGradient id={fill} cx="35%" cy="30%" r="75%">
+        <linearGradient id={bg} x1="0%" y1="0%" x2="100%" y2="100%">
           <stop offset="0%" stopColor="#1c2a66" /><stop offset="100%" stopColor="#0E1630" />
-        </radialGradient>
-        <linearGradient id={ring} x1="0%" y1="100%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#2F7BFF" /><stop offset="100%" stopColor="#35D0FF" />
         </linearGradient>
-        <filter id={glow} x="-60%" y="-60%" width="220%" height="220%">
-          <feGaussianBlur stdDeviation="2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
+        <linearGradient id={stripe} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F5B83D" /><stop offset="100%" stopColor="#FFD873" />
+        </linearGradient>
       </defs>
-      <circle cx="30" cy="30" r="27" fill={`url(#${fill})`} stroke={`url(#${ring})`} strokeWidth="2.6" filter={`url(#${glow})`} />
-      <circle cx="30" cy="30" r="27" fill="none" stroke="#F5B83D" strokeWidth="1" strokeDasharray="2 4" opacity=".7" />
-      <g fill="none" stroke="#E8EEFF" strokeWidth="1.6" strokeLinecap="round" opacity=".9">
-        <path d="M30 14v10M30 36v10M14 30h10M36 30h10" />
-        <path d="M19 19l7 7M34 34l7 7M41 19l-7 7M26 34l-7 7" />
-      </g>
-      <circle cx="30" cy="30" r="6" fill="#E8EEFF" />
-      <path d="M30 26l3.5 2.6-1.3 4.1h-4.4l-1.3-4.1Z" fill="#0E1630" />
+      <rect width="54" height="54" rx="12" fill={`url(#${bg})`} />
+      <path d="M54 0 L54 20 L30 0 Z" fill={`url(#${stripe})`} opacity=".95" />
+      <circle cx="23" cy="31" r="13.5" fill="#E8EEFF" />
+      <path d="M23 23.5l4.6 3.3-1.8 5.3h-5.6l-1.8-5.3Z" fill="#171a1f" />
+      <path d="M23 23.5v-5M27.6 26.8l5.3-1.7M25.8 32.3l3.3 4.7M20.2 32.3l-3.3 4.7M18.4 26.8l-5.3-1.7" stroke="#171a1f" strokeWidth="1.3" strokeLinecap="round" />
+      <text x="40" y="47" textAnchor="middle" fontFamily="var(--display)" fontWeight={800} fontSize="7.5" fill="#35D0FF" letterSpacing=".5">eFB</text>
     </svg>
   )
 }

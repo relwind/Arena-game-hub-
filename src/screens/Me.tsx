@@ -69,7 +69,7 @@ export function Me() {
             </>
           )}
           {st?.suspended_until && (
-            <div className="card mt small" style={{ borderColor: '#ff8a3d', color: '#ffb86b' }}>
+            <div className="card mt small" style={{ borderColor: 'var(--live)', color: 'var(--live)' }}>
               Inscriptions suspendues jusqu'au {fmt(st.suspended_until)} (abandons ou absences répétés).
             </div>
           )}

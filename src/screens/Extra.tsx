@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { sb } from '../lib/supabase'
 import { useApp, useLoad, q, rpc, Top, Spin, ErrBox, errMsg, Av, STATUS, FORMATS, GameArt } from '../lib/ui'
 import { COUNTRIES } from './Auth'
+import { useT } from '../lib/i18n'
 
 /* ---------- Mot de passe oublié (code à 6 chiffres) ---------- */
 export function Forgot() {
@@ -64,6 +65,7 @@ export function Forgot() {
 /* ---------- Paramètres ---------- */
 export function Settings() {
   const { me, nav, toast } = useApp()
+  const { lang, setLang, t } = useT()
   const [err, setErr] = useState('')
   const [pw, setPw] = useState('')
   const [pw2, setPw2] = useState('')
@@ -107,38 +109,43 @@ export function Settings() {
   )
   return (
     <section className="screen">
-      <Top title="Paramètres" />
+      <Top title={t('settings.title', 'Paramètres')} />
       <div className="stack">
-        <div className="card"><div className="small muted">Compte</div><b>{me.profile?.username}</b><div className="small muted">{data?.email}</div></div>
-        <div className="sec" style={{ margin: '6px 0 0' }}><h3>Notifications</h3></div>
-        {sw('reminders', 'Rappels de match')}
-        {sw('messages', 'Messages')}
-        {sw('lives', 'Lives des joueurs que je suis')}
-        <div className="sec" style={{ margin: '6px 0 0' }}><h3>Changer le mot de passe</h3></div>
-        <input className="in" type="password" autoComplete="new-password" placeholder="Nouveau mot de passe" value={pw} onChange={(e) => setPw(e.target.value)} />
-        <input className="in" type="password" autoComplete="new-password" placeholder="Confirmer" value={pw2} onChange={(e) => setPw2(e.target.value)} />
-        <button className="btn ghost" disabled={busy || !pw} onClick={changePw}>Modifier</button>
-        <div className="sec" style={{ margin: '6px 0 0' }}><h3>Aide et informations</h3></div>
+        <div className="card"><div className="small muted">{t('settings.account', 'Compte')}</div><b>{me.profile?.username}</b><div className="small muted">{data?.email}</div></div>
+        <div className="sec" style={{ margin: '6px 0 0' }}><h3>{t('settings.language', 'Langue')}</h3></div>
+        <div className="card row" style={{ gap: 8 }}>
+          <button className={'btn' + (lang === 'fr' ? '' : ' ghost')} style={{ flex: 1 }} onClick={() => setLang('fr')}>Français</button>
+          <button className={'btn' + (lang === 'en' ? '' : ' ghost')} style={{ flex: 1 }} onClick={() => setLang('en')}>English</button>
+        </div>
+        <div className="sec" style={{ margin: '6px 0 0' }}><h3>{t('settings.notifications', 'Notifications')}</h3></div>
+        {sw('reminders', t('settings.reminders', 'Rappels de match'))}
+        {sw('messages', t('settings.messages', 'Messages'))}
+        {sw('lives', t('settings.lives', 'Lives des joueurs que je suis'))}
+        <div className="sec" style={{ margin: '6px 0 0' }}><h3>{t('settings.changePw', 'Changer le mot de passe')}</h3></div>
+        <input className="in" type="password" autoComplete="new-password" placeholder={t('settings.newPw', 'Nouveau mot de passe')} value={pw} onChange={(e) => setPw(e.target.value)} />
+        <input className="in" type="password" autoComplete="new-password" placeholder={t('settings.confirmPw', 'Confirmer')} value={pw2} onChange={(e) => setPw2(e.target.value)} />
+        <button className="btn ghost" disabled={busy || !pw} onClick={changePw}>{t('settings.modify', 'Modifier')}</button>
+        <div className="sec" style={{ margin: '6px 0 0' }}><h3>{t('settings.help', 'Aide et informations')}</h3></div>
         <div className="menu">
-          <button onClick={() => nav.go('help')}>Aide, FAQ et support <span>›</span></button>
-          <button onClick={() => nav.go('rules')}>Règles des matchs <span>›</span></button>
-          <button onClick={() => nav.go('legal', { k: 'cgu' })}>Conditions d'utilisation <span>›</span></button>
-          <button onClick={() => nav.go('legal', { k: 'privacy' })}>Politique de confidentialité <span>›</span></button>
+          <button onClick={() => nav.go('help')}>{t('settings.helpFaq', 'Aide, FAQ et support')} <span>›</span></button>
+          <button onClick={() => nav.go('rules')}>{t('settings.rules', 'Règles des matchs')} <span>›</span></button>
+          <button onClick={() => nav.go('legal', { k: 'cgu' })}>{t('settings.terms', "Conditions d'utilisation")} <span>›</span></button>
+          <button onClick={() => nav.go('legal', { k: 'privacy' })}>{t('settings.privacy', 'Politique de confidentialité')} <span>›</span></button>
         </div>
         <ErrBox text={err} />
-        <button className="btn ghost" onClick={() => sb.auth.signOut()}>Se déconnecter</button>
+        <button className="btn ghost" onClick={() => sb.auth.signOut()}>{t('settings.logout', 'Se déconnecter')}</button>
         {!del ? (
-          <button className="btn ghost" style={{ color: 'var(--live)' }} onClick={() => setDel(true)}>Supprimer mon compte</button>
+          <button className="btn ghost" style={{ color: 'var(--live)' }} onClick={() => setDel(true)}>{t('settings.deleteAccount', 'Supprimer mon compte')}</button>
         ) : (
           <div className="card stack" style={{ borderColor: 'var(--live)' }}>
-            <b>Supprimer mon compte</b>
+            <b>{t('settings.deleteAccount', 'Supprimer mon compte')}</b>
             <div className="small muted">Ton pseudo, ta photo, ton numéro, ta ville et tes réglages sont effacés. Tes anciens matchs restent dans les classements sous le nom « ancien_… ». Cette action est définitive. Tu dois d'abord te retirer de tes compétitions en cours.</div>
             <input className="in" placeholder="Écris SUPPRIMER pour confirmer" value={conf} onChange={(e) => setConf(e.target.value)} />
-            <div className="row"><button className="btn ghost" onClick={() => { setDel(false); setConf('') }}>Annuler</button>
-              <button className="btn" style={{ background: 'var(--live)' }} disabled={busy || conf.trim().toUpperCase() !== 'SUPPRIMER'} onClick={remove}>{busy ? '…' : 'Supprimer'}</button></div>
+            <div className="row"><button className="btn ghost" onClick={() => { setDel(false); setConf('') }}>{t('settings.cancel', 'Annuler')}</button>
+              <button className="btn" style={{ background: 'var(--live)' }} disabled={busy || conf.trim().toUpperCase() !== 'SUPPRIMER'} onClick={remove}>{busy ? '…' : t('settings.delete', 'Supprimer')}</button></div>
           </div>
         )}
-        <div className="small muted" style={{ textAlign: 'center', opacity: .6 }}>Arena Game Hub · version pilote 0.2</div>
+        <div className="small muted" style={{ textAlign: 'center', opacity: .6 }}>{t('settings.version', 'Arena Game Hub · version pilote 0.2')}</div>
       </div>
     </section>
   )
