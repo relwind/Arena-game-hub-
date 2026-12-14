@@ -1,1 +1,208 @@
-aW1wb3J0IFJlYWN0LCB7IHVzZUNhbGxiYWNrLCB1c2VFZmZlY3QsIHVzZVJlZiwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCcKaW1wb3J0IHsgQXBwIGFzIENhcEFwcCB9IGZyb20gJ0BjYXBhY2l0b3IvYXBwJwppbXBvcnQgeyBzdGFydFB1c2gsIG9uUHVzaE5vdGlmaWNhdGlvblRhcHBlZCB9IGZyb20gJy4vbGliL3B1c2gnCmltcG9ydCB7IG9uQXJlbmFFbmRSZXF1ZXN0ZWQgfSBmcm9tICcuL2xpYi9vdmVybGF5JwppbXBvcnQgeyBzYiB9IGZyb20gJy4vbGliL3N1cGFiYXNlJwppbXBvcnQgeyBDdHgsIFJvdXRlLCBTcGluLCBxIH0gZnJvbSAnLi9saWIvdWknCmltcG9ydCB7IHVzZVQgfSBmcm9tICcuL2xpYi9pMThuJwppbXBvcnQgeyBTcGxhc2gsIExvZ2luLCBTaWdudXAsIFZlcmlmeSwgT25iUHJvZmlsZSwgT25iUHJlZnMsIFZhbGlkIH0gZnJvbSAnLi9zY3JlZW5zL0F1dGgnCmltcG9ydCB7IEhvbWUgfSBmcm9tICcuL3NjcmVlbnMvSG9tZScKaW1wb3J0IHsgQ29tcHMsIENvbXBEZXRhaWwsIENvbXBDcmVhdGUsIE15Q29tcHMgfSBmcm9tICcuL3NjcmVlbnMvQ29tcHMnCmltcG9ydCB7IE1hdGNoUm9vbSwgTXlNYXRjaGVzIH0gZnJvbSAnLi9zY3JlZW5zL01hdGNoJwppbXBvcnQgeyBNZSwgTm90aWZzLCBPcmdhbml6ZXIgfSBmcm9tICcuL3NjcmVlbnMvTWUnCmltcG9ydCB7IFBsYXksIFJvb21DcmVhdGUsIFJvb21Kb2luLCBSb29tLCBSb29tUGxheSB9IGZyb20gJy4vc2NyZWVucy9QbGF5JwppbXBvcnQgeyBTZWFyY2gsIFJ1bGVzIH0gZnJvbSAnLi9zY3JlZW5zL1NlYXJjaCcKaW1wb3J0IHsgQWRtaW4gfSBmcm9tICcuL3NjcmVlbnMvQWRtaW4nCmltcG9ydCB7IEZvcmdvdCwgU2V0dGluZ3MsIFB1YmxpY1Byb2ZpbGUsIEhlbHAsIExlZ2FsLCBPcmdQYWdlIH0gZnJvbSAnLi9zY3JlZW5zL0V4dHJhJwppbXBvcnQgeyBNZXNzYWdlcywgQ29udiB9IGZyb20gJy4vc2NyZWVucy9NZXNzYWdlcycKaW1wb3J0IHsgQ29tcE1hbmFnZSB9IGZyb20gJy4vc2NyZWVucy9NYW5hZ2UnCmltcG9ydCB7IExpdmUsIFdhdGNoIH0gZnJvbSAnLi9zY3JlZW5zL0xpdmUnCgpjb25zdCBUQUJTOiB7IG5hbWU6IHN0cmluZzsga2V5OiBzdHJpbmc7IGxhYmVsOiBzdHJpbmc7IGljb246IHN0cmluZyB9W10gPSBbCiAgeyBuYW1lOiAnaG9tZScsIGtleTogJ3RhYi5ob21lJywgbGFiZWw6ICdBY2N1ZWlsJywgaWNvbjogJ00zIDExbDktOCA5IDhNNSAxMHYxMGgxNFYxMCcgfSwKICB7IG5hbWU6ICdwbGF5Jywga2V5OiAndGFiLnBsYXknLCBsYWJlbDogJ0pvdWVyJywgaWNvbjogJ00yIDdoMjB2MTFIMnpNNyAxMHY1TTUgMTIuNWg0TTE2IDExaC4wMU0xOCAxNGguMDEnIH0sCiAgeyBuYW1lOiAnY29tcHMnLCBrZXk6ICd0YWIuY29tcHMnLCBsYWJlbDogJ0NvbXDDqXRpdGlvbnMnLCBpY29uOiAnTTcgNGgxMHY1YTUgNSAwIDAxLTEwIDB6TTcgNkg0djJhMyAzIDAgMDAzIDNNMTcgNmgzdjJhMyAzIDAgMDEtMyAzTTEyIDE0djRNOCAyMGg4JyB9LAogIHsgbmFtZTogJ2xpdmUnLCBrZXk6ICd0YWIubGl2ZScsIGxhYmVsOiAnTGl2ZScsIGljb246ICdNMTIgMTBhMiAyIDAgMTAwIDQgMiAyIDAgMDAwLTR6TTcuOCA3LjhhNiA2IDAgMDAwIDguNE0xNi4yIDcuOGE2IDYgMCAwMTAgOC40TTQuOCA0LjhhMTAgMTAgMCAwMDAgMTQuNE0xOS4yIDQuOGExMCAxMCAwIDAxMCAxNC40JyB9LAogIHsgbmFtZTogJ21lJywga2V5OiAndGFiLm1lJywgbGFiZWw6ICdQcm9maWwnLCBpY29uOiAnTTEyIDRhNCA0IDAgMTAwIDggNCA0IDAgMDAwLTh6TTQgMjFjMC00IDQtNiA4LTZzOCAyIDggNicgfSwKXQpjb25zdCBUQUJfTkFNRVMgPSBUQUJTLm1hcCgodCkgPT4gdC5uYW1lKQpjb25zdCBTRUNUSU9OOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+ID0gewogIHJjcmVhdGU6ICdwbGF5JywgcmpvaW46ICdwbGF5Jywgcm9vbTogJ3BsYXknLCBycGxheTogJ3BsYXknLAogIGNkZXRhaWw6ICdjb21wcycsIGNtYW5hZ2U6ICdjb21wcycsIGNjcmVhdGU6ICdjb21wcycsIG15Y29tcHM6ICdjb21wcycsIG1hdGNoOiAnY29tcHMnLCBteW1hdGNoZXM6ICdjb21wcycsCiAgbm90aWZzOiAnbWUnLCBzZXR0aW5nczogJ21lJywgaGVscDogJ21lJywgbGVnYWw6ICdtZScsIHBwcm9mOiAnaG9tZScsIG9yZ3BhZ2U6ICdjb21wcycsIG1lc3NhZ2VzOiAnaG9tZScsIGNvbnY6ICdob21lJywgb3JnYW5pemVyOiAnbWUnLCBhZG1pbjogJ21lJywgc2VhcmNoOiAnaG9tZScsIHJ1bGVzOiAnaG9tZScsIHdhdGNoOiAnbGl2ZScsCn0KCmV4cG9ydCBkZWZhdWx0IGZ1bmN0aW9uIEFwcCgpIHsKICBjb25zdCB7IHQgfSA9IHVzZVQoKQogIGNvbnN0IFtzZXNzaW9uLCBzZXRTZXNzaW9uXSA9IHVzZVN0YXRlPGFueT4odW5kZWZpbmVkKQogIGNvbnN0IFttZSwgc2V0TWVdID0gdXNlU3RhdGU8YW55PihudWxsKQogIGNvbnN0IFtzdGFjaywgc2V0U3RhY2tdID0gdXNlU3RhdGU8Um91dGVbXT4oW3sgbmFtZTogJ3NwbGFzaCcgfV0pCiAgY29uc3QgW3RvYXN0VHh0LCBzZXRUb2FzdFR4dF0gPSB1c2VTdGF0ZSgnJykKICBjb25zdCB0b2FzdFQgPSB1c2VSZWY8YW55PihudWxsKQoKICBjb25zdCB0b2FzdCA9IHVzZUNhbGxiYWNrKCh0OiBzdHJpbmcpID0+IHsKICAgIHNldFRvYXN0VHh0KHQpCiAgICBjbGVhclRpbWVvdXQodG9hc3RULmN1cnJlbnQpCiAgICB0b2FzdFQuY3VycmVudCA9IHNldFRpbWVvdXQoKCkgPT4gc2V0VG9hc3RUeHQoJycpLCAzMjAwKQogIH0sIFtdKQoKICBjb25zdCBsb2FkTWUgPSB1c2VDYWxsYmFjayhhc3luYyAodWlkOiBzdHJpbmcpID0+IHsKICAgIGNvbnN0IFtwciwgaWQsIHJvLCBwcF0gPSBhd2FpdCBQcm9taXNlLmFsbChbCiAgICAgIHNiLmZyb20oJ3Byb2ZpbGVzJykuc2VsZWN0KCdpZCx1c2VybmFtZSxjb3VudHJ5LGlzX21pbm9yLGJpbyxhdmF0YXJfdXJsJykuZXEoJ2lkJywgdWlkKS5tYXliZVNpbmdsZSgpLAogICAgICBzYi5mcm9tKCdwbGF5ZXJfaWRlbnRpdHknKS5zZWxlY3QoJ2FyZW5hX2lkLGVmb290YmFsbF9uYW1lJykuZXEoJ3VzZXJfaWQnLCB1aWQpLm1heWJlU2luZ2xlKCksCiAgICAgIHNiLmZyb20oJ3VzZXJfcm9sZXMnKS5zZWxlY3QoJ3JvbGUnKS5lcSgndXNlcl9pZCcsIHVpZCksCiAgICAgIHNiLmZyb20oJ3Byb2ZpbGVfcHJpdmF0ZScpLnNlbGVjdCgnb25ib2FyZGVkJykuZXEoJ3VzZXJfaWQnLCB1aWQpLm1heWJlU2luZ2xlKCksCiAgICBdKQogICAgY29uc3QgcGVuZGluZyA9IGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdhcmVuYV9jb3VudHJ5JykKICAgIGlmIChwZW5kaW5nICYmIHByLmRhdGEgJiYgIXByLmRhdGEuY291bnRyeSkgewogICAgICBhd2FpdCBzYi5mcm9tKCdwcm9maWxlcycpLnVwZGF0ZSh7IGNvdW50cnk6IHBlbmRpbmcgfSkuZXEoJ2lkJywgdWlkKQogICAgICBwci5kYXRhLmNvdW50cnkgPSBwZW5kaW5nCiAgICB9CiAgICBpZiAocGVuZGluZykgbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oJ2FyZW5hX2NvdW50cnknKQogICAgc2V0TWUoewogICAgICBpZDogdWlkLAogICAgICBwcm9maWxlOiBwci5kYXRhLAogICAgICBpZGVudDogaWQuZGF0YSwKICAgICAgcm9sZXM6IChyby5kYXRhIHx8IFtdKS5tYXAoKHI6IGFueSkgPT4gci5yb2xlKSwKICAgICAgb25ib2FyZGVkOiBwcC5kYXRhID8gISFwcC5kYXRhLm9uYm9hcmRlZCA6IHRydWUsCiAgICB9KQogIH0sIFtdKQoKICB1c2VFZmZlY3QoKCkgPT4gewogICAgc2IuYXV0aC5nZXRTZXNzaW9uKCkudGhlbigoeyBkYXRhIH0pID0+IHNldFNlc3Npb24oZGF0YS5zZXNzaW9uIHx8IG51bGwpKQogICAgY29uc3QgeyBkYXRhOiBzdWIgfSA9IHNiLmF1dGgub25BdXRoU3RhdGVDaGFuZ2UoKF9lLCBzKSA9PiBzZXRTZXNzaW9uKHMgfHwgbnVsbCkpCiAgICByZXR1cm4gKCkgPT4gc3ViLnN1YnNjcmlwdGlvbi51bnN1YnNjcmliZSgpCiAgfSwgW10pCgogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBpZiAoc2Vzc2lvbiA9PT0gdW5kZWZpbmVkKSByZXR1cm4KICAgIGlmIChzZXNzaW9uKSB7CiAgICAgIGxvYWRNZShzZXNzaW9uLnVzZXIuaWQpLnRoZW4oKCkgPT4gewogICAgICAgIC8vIE9uIHJlZ2FyZGUgbGEgQkFTRSBkZSBsYSBwaWxlIChwYXMgbGUgc29tbWV0KSA6IHNpIHVuZSBub3RpZmljYXRpb24gYSBwb3Vzc8OpIHVuCiAgICAgICAgLy8gw6ljcmFuIChtYXRjaCwgY29udmVyc2F0aW9uw6KApikgcGFyLWRlc3N1cyBsJ8OpY3JhbiBkZSBjb25uZXhpb24gcGVuZGFudCBxdWUgbGEgc2Vzc2lvbgogICAgICAgIC8vIHNlIGNoYXJnZWFpdCwgb24gZ2FyZGUgY2V0IMOpY3JhbiBtYWlzIG9uIHJlbXBsYWNlIGxhIGJhc2UgcGFyIMKrIGhvbWUgwrsgLSBzaW5vbiBsZQogICAgICAgIC8vIGJvdXRvbiByZXRvdXIgbWF0w6lyaWVsIGZpbmlzc2FpdCBwYXIgcmV0b21iZXIgc3VyIGwnw6ljcmFuIGRlIGNvbm5leGlvbiBhdSBsaWV1IGRlCiAgICAgICAgLy8gbCdhY2N1ZWlsLgogICAgICAgIHNldFN0YWNrKChzKSA9PiAoWydzcGxhc2gnLCAnbG9naW4nLCAnc2lnbnVwJywgJ3ZlcmlmeSddLmluY2x1ZGVzKHNbMF0ubmFtZSkgPyBbeyBuYW1lOiAnaG9tZScgfSwgLi4ucy5zbGljZSgxKV0gOiBzKSkKICAgICAgICBzdGFydFB1c2goc2Vzc2lvbi51c2VyLmlkKQogICAgICB9KQogICAgfSBlbHNlIHsKICAgICAgc2V0TWUobnVsbCkKICAgICAgc2V0U3RhY2soKHMpID0+IChbJ3NwbGFzaCcsICdsb2dpbicsICdzaWdudXAnLCAndmVyaWZ5J10uaW5jbHVkZXMocltzLmxlbmd0aCAtIDFdLm5hbWUpID8gcyA6IFt7IG5hbWU6ICdzcGxhc2gnIH1dKSkKICAgIH0KICB9LCBbc2Vzc2lvbiwgbG9hZE1lXSkKCiAgY29uc3QgbmF2ID0gewogICAgZ286IChuYW1lOiBzdHJpbmcsIHA/OiBhbnkpID0+IHNldFN0YWNrKChzKSA9PiBbLi4ucywgeyBuYW1lLCBwIH1dKSwKICAgIGJhY2s6ICgpID0+IHNldFN0YWNrKChzKSA9PiAocy5sZW5ndGggPiAxID8gcy5zbGljZSgwLCAtMSkgOiBzKSksCiAgICByZXBsYWNlOiAobmFtZTogc3RyaW5nLCBwPzogYW55KSA9PiBzZXRTdGFjaygocykgPT4gWy4uLnMuc2xpY2UoMCwgLTEpLCB7IG5hbWUsIHAgfV0pLAogICAgdGFiOiAobmFtZTogc3RyaW5nKSA9PiBzZXRTdGFjayhbeyBuYW1lIH1dKSwKICB9CgogIGNvbnN0IG5hdlJlZiA9IHVzZVJlZjxhbnk+KG51bGwpCiAgbmF2UmVmLmN1cnJlbnQgPSBuYXYKICB1c2VFZmZlY3QoKCkgPT4gewogICAgY29uc3Qgc3ViID0gb25BcmVuYUVuZFJlcXVlc3RlZCgoeyBtYXRjaElkLCByb29tSWQsIG1vZGUgfSkgPT4gewogICAgICBpZiAobW9kZSA9PT0gJ3Jvb20nICYmIHJvb21JZCkgbmF2UmVmLmN1cnJlbnQ/LmdvKCdycGxheScsIHsgaWQ6IHJvb21JZCB9KQogICAgICBlbHNlIGlmIChtYXRjaElkKSBuYXZSZWYuY3VycmVudD8uZ28oJ21hdGNoJywgeyBpZDogbWF0Y2hJZCB9KQogICAgfSkKICAgIHJldHVybiAoKSA9PiBzdWIucmVtb3ZlKCkKICB9LCBbXSkKCiAgLy8gVGFwZXIgc3VyIHVuZSBub3RpZmljYXRpb24gKG1hdGNoLCBzYWxsZSBhbWljYWxlLCBjb21ww6l0aXRpb24gb3UgbWVzc2FnZSkgYW3DqG5lCiAgLy8gZGlyZWN0ZW1lbnQgYXUgYm9uIMOpY3JhbiBwbHV0w7R0IHF1J8OgIGwnYWNjdWVpbC4KICB1c2VFZmZlY3QoKCkgPT4gewogICAgY29uc3Qgc3ViID0gb25QdXNoTm90aWZpY2F0aW9uVGFwcGVkKChsaW5rKSA9PiB7CiAgICAgIGNvbnN0IGkgPSBsaW5rLmluZGV4T2YoJzonKQogICAgICBpZiAoaSA8IDApIHJldHVybgogICAgICBjb25zdCBraW5kID0gbGluay5zbGljZSgwLCBpKSwgaWQgPSBsaW5rLnNsaWNlKGkgKyAxKQogICAgICBpZiAoIWlkKSByZXR1cm4KICAgICAgaWYgKGtpbmQgPT09ICdtYXRjaCcpIG5hdlJlZi5jdXJyZW50Py5nbygnbWF0Y2gnLCB7IGlkIH0pCiAgICAgIGVsc2UgaWYgKGtpbmQgPT09ICdyb29tJykgbmF2UmVmLmN1cnJlbnQ/LmdvKCdycGxheScsIHsgaWQgfSkKICAgICAgZWxzZSBpZiAoa2luZCA9PT0gJ2NvbXAnKSBuYXZSZWYuY3VycmVudD8uZ28oJ2NkZXRhaWwnLCB7IGlkIH0pCiAgICAgIGVsc2UgaWYgKGtpbmQgPT09ICdjb252JykgbmF2UmVmLmN1cnJlbnQ/LmdvKCdjb252JywgeyBpZCwgbmFtZTogJycgfSkKICAgIH0pCiAgICByZXR1cm4gKCkgPT4gc3ViLnJlbW92ZSgpCiAgfSwgW10pCgogIGNvbnN0IHN0YWNrUmVmID0gdXNlUmVmKHN0YWNrKQogIHN0YWNrUmVmLmN1cnJlbnQgPSBzdGFjawogIHVzZUVmZmVjdCgoKSA9PiB7CiAgICBjb25zdCBoID0gQ2FwQXBwLmFkZExpc3RlbmVyKCdiYWNrQnV0dG9uJywgKCkgPT4gewogICAgICBjb25zdCBzID0gc3RhY2tSZWYuY3VycmVudAogICAgICBpZiAocy5sZW5ndGggPiAxKSBzZXRTdGFjayhzLnNsaWNlKDAsIC0xKSkKICAgICAgZWxzZSBpZiAoVEFCX05BTUVTLmluY2x1ZGVzKHNbMF0ubmFtZSkgJiYgc1swXS5uYW1lICE9PSAnaG9tZScpIHNldFN0YWNrKFt7IG5hbWU6ICdob21lJyB9XSkKICAgICAgZWxzZSBDYXBBcHAubWluaW1pemVBcHAoKQogICAgfSkKICAgIHJldHVybiAoKSA9PiB7IGgudGhlbigoeCkgPT4geC5yZW1vdmUoKSkgfQogIH0sIFtdKQoKICBpZiAoc2Vzc2lvbiA9PT0gdW5kZWZpbmVkKSByZXR1cm4gPFNwaW4gLz4KCiAgY29uc3QgY3VyID0gc3RhY2tbc3RhY2subGVuZ3RoIC0gMV0KICBjb25zdCBzaG93VGFicyA9ICEhc2Vzc2lvbiAmJiAhIW1lICYmIG1lLm9uYm9hcmRlZCAmJiAhWydycGxheScsICd2YWxpZCddLmluY2x1ZGVzKGN1ci5uYW1lKQogIGNvbnN0IHNlY3Rpb24gPSBUQUJfTkFNRVMuaW5jbHVkZXMoY3VyLm5hbWUpID8gY3VyLm5hbWUgOiBTRUNUSU9OW2N1ci5uYW1lXSB8fCAnaG9tZScKICBjb25zdCBjdHggPSB7IG5hdiwgbWUsIHRvYXN0LCByZWZyZXNoTWU6ICgpID0+IChzZXNzaW9uID8gbG9hZE1lKHNlc3Npb24udXNlci5pZCkgOiBQcm9taXNlLnJlc29sdmUoKSkgfQoKICBsZXQgdmlldzogUmVhY3QuUmVhY3ROb2RlCiAgY29uc3Qga2V5ID0gc3RhY2subGVuZ3RoICsgY3VyLm5hbWUgKyBKU09OLnN0cmluZ2lmeShjdXIucCB8fCB7fSkKICBpZiAoIXNlc3Npb24pIHsKICAgIHZpZXcgPSBjdXIubmFtZSA9PT0gJ2xvZ2luJyA/IDxMb2dpbiAvPiA6IGN1ci5uYW1lID09PSAnZm9yZ290JyA/IDxGb3Jnb3QgLz4gOiBjdXIubmFtZSA9PT0gJ3NpZ251cCcgPyA8U2lnbnVwIC8+IDogY3VyLm5hbWUgPT09ICd2ZXJpZnknID8gPFZlcmlmeSBwPXtjdXIucH0gLz4gOiA8U3BsYXNoIC8+CiAgfSBlbHNlIGlmICghbWUpIHsKICAgIHZpZXcgPSA8U3BpbiAvPgogIH0gZWxzZSBpZiAoIW1lLm9uYm9hcmRlZCAmJiAhWydvbmIzJywgJ29uYjQnLCAndmFsaWQnXS5pbmNsdWRlcyhjdXIubmFtZSkpIHsKICAgIHZpZXcgPSA8T25iUHJvZmlsZSAvPgogIH0gZWxzZSB7CiAgICBzd2l0Y2ggKGN1ci5uYW1lKSB7CiAgICAgIGNhc2UgJ29uYjMnOiB2aWV3ID0gPE9uYlByb2ZpbGUgLz47IGJyZWFrCiAgICAgIGNhc2UgJ29uYjQnOiB2aWV3ID0gPE9uYlByZWZzIC8+OyBicmVhawogICAgICBjYXNlICd2YWxpZCc6IHZpZXcgPSA8VmFsaWQgLz47IGJyZWFrCiAgICAgIGNhc2UgJ2hvbWUnOiB2aWV3ID0gPEhvbWUgLz47IGJyZWFrCiAgICAgIGNhc2UgJ2NvbXBzJzogdmlldyA9IDxDb21wcyAvPjsgYnJlYWsKICAgICAgY2FzZSAnY2RldGFpbCc6IHZpZXcgPSA8Q29tcERldGFpbCBpZD17Y3VyLnAuaWR9IC8+OyBicmVhawogICAgICBjYXNlICdjY3JlYXRlJzogdmlldyA9IDxDb21wQ3JlYXRlIC8+OyBicmVhawogICAgICBjYXNlICdteWNvbXBzJzogdmlldyA9IDxNeUNvbXBzIC8+OyBicmVhawogICAgICBjYXNlICdtYXRjaCc6IHZpZXcgPSA8TWF0Y2hSb29tIGlkPXtjdXIucC5pZH0gLz47IGJyZWFrCiAgICAgIGNhc2UgJ215bWF0Y2hlcyc6IHZpZXcgPSA8TXlNYXRjaGVzIC8+OyBicmVhawogICAgICBjYXNlICdwbGF5JzogdmlldyA9IDxQbGF5IC8+OyBicmVhawogICAgICBjYXNlICdyY3JlYXRlJzogdmlldyA9IDxSb29tQ3JlYXRlIC8+OyBicmVhawogICAgICBjYXNlICdyam9pbic6IHZpZXcgPSA8Um9vbUpvaW4gLz47IGJyZWFrCiAgICAgIGNhc2UgJ3Jvb20nOiB2aWV3ID0gPFJvb20gaWQ9e2N1ci5wLmlkfSAvPjsgYnJlYWsKICAgICAgY2FzZSAncnBsYXknOiB2aWV3ID0gPFJvb21QbGF5IGlkPXtjdXIucC5pZH0gLz47IGJyZWFrCiAgICAgIGNhc2UgJ3NlYXJjaCc6IHZpZXcgPSA8U2VhcmNoIC8+OyBicmVhawogICAgICBjYXNlICdhZG1pbic6IHZpZXcgPSA8QWRtaW4gLz47IGJyZWFrCiAgICAgIGNhc2UgJ3NldHRpbmdzJzogdmlldyA9IDxTZXR0aW5ncyAvPjsgYnJlYWsKICAgICAgY2FzZSAncHByb2YnOiB2aWV3ID0gPFB1YmxpY1Byb2ZpbGUgaWQ9e2N1ci5wLmlkfSAvPjsgYnJlYWsKICAgICAgY2FzZSAnb3JncGFnZSc6IHZpZXcgPSA8T3JnUGFnZSBpZD17Y3VyLnAuaWR9IC8+OyBicmVhawogICAgICBjYXNlICdoZWxwJzogdmlldyA9IDxIZWxwIC8+OyBicmVhawogICAgICBjYXNlICdsZWdhbCc6IHZpZXcgPSA8TGVnYWwgaz17Y3VyLnA/Lmt9IC8+OyBicmVhawogICAgICBjYXNlICdtZXNzYWdlcyc6IHZpZXcgPSA8TWVzc2FnZXMgLz47IGJyZWFrCiAgICAgIGNhc2UgJ2NvbnYnOiB2aWV3ID0gPENvbnYgaWQ9e2N1ci5wLmlkfSBuYW1lPXtjdXIucC5uYW1lfSAvPjsgYnJlYWsKICAgICAgY2FzZSAnY21hbmFnZSc6IHZpZXcgPSA8Q29tcE1hbmFnZSBpZD17Y3VyLnAuaWR9IC8+OyBicmVhawogICAgICBjYXNlICdydWxlcyc6IHZpZXcgPSA8UnVsZXMgLz47IGJyZWFrCiAgICAgIGNhc2UgJ2xpdmUnOiB2aWV3ID0gPExpdmUgLz47IGJyZWFrCiAgICAgIGNhc2UgJ3dhdGNoJzogdmlldyA9IDxXYXRjaCBpZD17Y3VyLnAuaWR9IC8+OyBicmVhawogICAgICBjYXNlICdtZSc6IHZpZXcgPSA8TWUgLz47IGJyZWFrCiAgICAgIGNhc2UgJ25vdGlmcyc6IHZpZXcgPSA8Tm90aWZzIC8+OyBicmVhawogICAgICBjYXNlICdvcmdhbml6ZXInOiB2aWV3ID0gPE9yZ2FuaXplciAvPjsgYnJlYWsKICAgICAgZGVmYXVsdDogdmlldyA9IDxIb21lIC8+CiAgICB9CiAgfQoKICByZXR1cm4gKAogICAgPEN0eC5Qcm92aWRlciB2YWx1ZT17Y3R4fT4KICAgICAgPGRpdiBrZXk9e2tleX0+e3ZpZXd9PC9kaXY+CiAgICAgIHtzaG93VGFicyAmJiAoCiAgICAgICAgPG5hdiBjbGFzc05hbWU9InRhYmJhciI+CiAgICAgICAgICB7VEFCUy5tYXAoKHRiKSA9PiAoCiAgICAgICAgICAgIDxidXR0b24ga2V5PXt0Yi5uYW1lfSBjbGFzc05hbWU9e3NlY3Rpb24gPT09IHRiLm5hbWUgPyAnb24nIDogJyd9IG9uQ2xpY2s9eygpID0+IG5hdi50YWIodGIubmFtZSl9PgogICAgICAgICAgICAgIDxzdmcgdmlld0JveD0iMCAwIDI0IDI0Ij48cGF0aCBkPXt0Yi5pY29ufSAvPjwvc3ZnPgogICAgICAgICAgICAgIHt0KHRiLmtleSwgdGIubGFiZWwpfQogICAgICAgICAgICA8L2J1dHRvbj4KICAgICAgICAgICkpfQogICAgICAgIDwvbmF2PgogICAgICApfQogICAgICB7dG9hc3RUeHQgJiYgPGRpdiBjbGFzc05hbWU9InRvYXN0Ij57dG9hc3RUeHR9PC9kaXY+fQogICAgPC9DdHguUHJvdmlkZXI+CiAgKQp9Cg==
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { App as CapApp } from '@capacitor/app'
+import { startPush, onPushNotificationTapped } from './lib/push'
+import { onArenaEndRequested } from './lib/overlay'
+import { sb } from './lib/supabase'
+import { Ctx, Route, Spin, q } from './lib/ui'
+import { useT } from './lib/i18n'
+import { Splash, Login, Signup, Verify, OnbProfile, OnbPrefs, Valid } from './screens/Auth'
+import { Home } from './screens/Home'
+import { Comps, CompDetail, CompCreate, MyComps } from './screens/Comps'
+import { MatchRoom, MyMatches } from './screens/Match'
+import { Me, Notifs, Organizer } from './screens/Me'
+import { Play, RoomCreate, RoomJoin, Room, RoomPlay } from './screens/Play'
+import { Search, Rules } from './screens/Search'
+import { Admin } from './screens/Admin'
+import { Forgot, Settings, PublicProfile, Help, Legal, OrgPage } from './screens/Extra'
+import { Messages, Conv } from './screens/Messages'
+import { CompManage } from './screens/Manage'
+import { Live, Watch } from './screens/Live'
+
+const TABS: { name: string; key: string; label: string; icon: string }[] = [
+  { name: 'home', key: 'tab.home', label: 'Accueil', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
+  { name: 'play', key: 'tab.play', label: 'Jouer', icon: 'M2 7h20v11H2zM7 10v5M5 12.5h4M16 11h.01M18 14h.01' },
+  { name: 'comps', key: 'tab.comps', label: 'Compétitions', icon: 'M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8' },
+  { name: 'live', key: 'tab.live', label: 'Live', icon: 'M12 10a2 2 0 100 4 2 2 0 000-4zM7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.8 4.8a10 10 0 000 14.4M19.2 4.8a10 10 0 010 14.4' },
+  { name: 'me', key: 'tab.me', label: 'Profil', icon: 'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c0-4 4-6 8-6s8 2 8 6' },
+]
+const TAB_NAMES = TABS.map((t) => t.name)
+const SECTION: Record<string, string> = {
+  rcreate: 'play', rjoin: 'play', room: 'play', rplay: 'play',
+  cdetail: 'comps', cmanage: 'comps', ccreate: 'comps', mycomps: 'comps', match: 'comps', mymatches: 'comps',
+  notifs: 'me', settings: 'me', help: 'me', legal: 'me', pprof: 'home', orgpage: 'comps', messages: 'home', conv: 'home', organizer: 'me', admin: 'me', search: 'home', rules: 'home', watch: 'live',
+}
+
+export default function App() {
+  const { t } = useT()
+  const [session, setSession] = useState<any>(undefined)
+  const [me, setMe] = useState<any>(null)
+  const [stack, setStack] = useState<Route[]>([{ name: 'splash' }])
+  const [toastTxt, setToastTxt] = useState('')
+  const toastT = useRef<any>(null)
+
+  const toast = useCallback((t: string) => {
+    setToastTxt(t)
+    clearTimeout(toastT.current)
+    toastT.current = setTimeout(() => setToastTxt(''), 3200)
+  }, [])
+
+  const loadMe = useCallback(async (uid: string) => {
+    const [pr, id, ro, pp] = await Promise.all([
+      sb.from('profiles').select('id,username,country,is_minor,bio,avatar_url').eq('id', uid).maybeSingle(),
+      sb.from('player_identity').select('arena_id,efootball_name').eq('user_id', uid).maybeSingle(),
+      sb.from('user_roles').select('role').eq('user_id', uid),
+      sb.from('profile_private').select('onboarded').eq('user_id', uid).maybeSingle(),
+    ])
+    const pending = localStorage.getItem('arena_country')
+    if (pending && pr.data && !pr.data.country) {
+      await sb.from('profiles').update({ country: pending }).eq('id', uid)
+      pr.data.country = pending
+    }
+    if (pending) localStorage.removeItem('arena_country')
+    setMe({
+      id: uid,
+      profile: pr.data,
+      ident: id.data,
+      roles: (ro.data || []).map((r: any) => r.role),
+      onboarded: pp.data ? !!pp.data.onboarded : true,
+    })
+  }, [])
+
+  useEffect(() => {
+    sb.auth.getSession().then(({ data }) => setSession(data.session || null))
+    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s || null))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+
+  useEffect(() => {
+    if (session === undefined) return
+    if (session) {
+      loadMe(session.user.id).then(() => {
+        // On regarde la BASE de la pile (pas le sommet) : si une notification a poussé un
+        // écran (match, conversation…) par-dessus l'écran de connexion pendant que la session
+        // se chargeait, on garde cet écran mais on remplace la base par « home » - sinon le
+        // bouton retour matériel finissait par retomber sur l'écran de connexion au lieu de
+        // l'accueil.
+        setStack((s) => (['splash', 'login', 'signup', 'verify'].includes(s[0].name) ? [{ name: 'home' }, ...s.slice(1)] : s))
+        startPush(session.user.id)
+      })
+    } else {
+      setMe(null)
+      setStack((s) => (['splash', 'login', 'signup', 'verify'].includes(s[s.length - 1].name) ? s : [{ name: 'splash' }]))
+    }
+  }, [session, loadMe])
+
+  const nav = {
+    go: (name: string, p?: any) => setStack((s) => [...s, { name, p }]),
+    back: () => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)),
+    replace: (name: string, p?: any) => setStack((s) => [...s.slice(0, -1), { name, p }]),
+    tab: (name: string) => setStack([{ name }]),
+  }
+
+  const navRef = useRef<any>(null)
+  navRef.current = nav
+  useEffect(() => {
+    const sub = onArenaEndRequested(({ matchId, roomId, mode }) => {
+      if (mode === 'room' && roomId) navRef.current?.go('rplay', { id: roomId })
+      else if (matchId) navRef.current?.go('match', { id: matchId })
+    })
+    return () => sub.remove()
+  }, [])
+
+  // Taper sur une notification (match, salle amicale, compétition ou message) amène
+  // directement au bon écran plutôt qu'à l'accueil.
+  useEffect(() => {
+    const sub = onPushNotificationTapped((link) => {
+      const i = link.indexOf(':')
+      if (i < 0) return
+      const kind = link.slice(0, i), id = link.slice(i + 1)
+      if (!id) return
+      if (kind === 'match') navRef.current?.go('match', { id })
+      else if (kind === 'room') navRef.current?.go('rplay', { id })
+      else if (kind === 'comp') navRef.current?.go('cdetail', { id })
+      else if (kind === 'conv') navRef.current?.go('conv', { id, name: '' })
+    })
+    return () => sub.remove()
+  }, [])
+
+  const stackRef = useRef(stack)
+  stackRef.current = stack
+  useEffect(() => {
+    const h = CapApp.addListener('backButton', () => {
+      const s = stackRef.current
+      if (s.length > 1) setStack(s.slice(0, -1))
+      else if (TAB_NAMES.includes(s[0].name) && s[0].name !== 'home') setStack([{ name: 'home' }])
+      else CapApp.minimizeApp()
+    })
+    return () => { h.then((x) => x.remove()) }
+  }, [])
+
+  if (session === undefined) return <Spin />
+
+  const cur = stack[stack.length - 1]
+  const showTabs = !!session && !!me && me.onboarded && !['rplay', 'valid'].includes(cur.name)
+  const section = TAB_NAMES.includes(cur.name) ? cur.name : SECTION[cur.name] || 'home'
+  const ctx = { nav, me, toast, refreshMe: () => (session ? loadMe(session.user.id) : Promise.resolve()) }
+
+  let view: React.ReactNode
+  const key = stack.length + cur.name + JSON.stringify(cur.p || {})
+  if (!session) {
+    view = cur.name === 'login' ? <Login /> : cur.name === 'forgot' ? <Forgot /> : cur.name === 'signup' ? <Signup /> : cur.name === 'verify' ? <Verify p={cur.p} /> : <Splash />
+  } else if (!me) {
+    view = <Spin />
+  } else if (!me.onboarded && !['onb3', 'onb4', 'valid'].includes(cur.name)) {
+    view = <OnbProfile />
+  } else {
+    switch (cur.name) {
+      case 'onb3': view = <OnbProfile />; break
+      case 'onb4': view = <OnbPrefs />; break
+      case 'valid': view = <Valid />; break
+      case 'home': view = <Home />; break
+      case 'comps': view = <Comps />; break
+      case 'cdetail': view = <CompDetail id={cur.p.id} />; break
+      case 'ccreate': view = <CompCreate />; break
+      case 'mycomps': view = <MyComps />; break
+      case 'match': view = <MatchRoom id={cur.p.id} />; break
+      case 'mymatches': view = <MyMatches />; break
+      case 'play': view = <Play />; break
+      case 'rcreate': view = <RoomCreate />; break
+      case 'rjoin': view = <RoomJoin />; break
+      case 'room': view = <Room id={cur.p.id} />; break
+      case 'rplay': view = <RoomPlay id={cur.p.id} />; break
+      case 'search': view = <Search />; break
+      case 'admin': view = <Admin />; break
+      case 'settings': view = <Settings />; break
+      case 'pprof': view = <PublicProfile id={cur.p.id} />; break
+      case 'orgpage': view = <OrgPage id={cur.p.id} />; break
+      case 'help': view = <Help />; break
+      case 'legal': view = <Legal k={cur.p?.k} />; break
+      case 'messages': view = <Messages />; break
+      case 'conv': view = <Conv id={cur.p.id} name={cur.p.name} />; break
+      case 'cmanage': view = <CompManage id={cur.p.id} />; break
+      case 'rules': view = <Rules />; break
+      case 'live': view = <Live />; break
+      case 'watch': view = <Watch id={cur.p.id} />; break
+      case 'me': view = <Me />; break
+      case 'notifs': view = <Notifs />; break
+      case 'organizer': view = <Organizer />; break
+      default: view = <Home />
+    }
+  }
+
+  return (
+    <Ctx.Provider value={ctx}>
+      <div key={key}>{view}</div>
+      {showTabs && (
+        <nav className="tabbar">
+          {TABS.map((tb) => (
+            <button key={tb.name} className={section === tb.name ? 'on' : ''} onClick={() => nav.tab(tb.name)}>
+              <svg viewBox="0 0 24 24"><path d={tb.icon} /></svg>
+              {t(tb.key, tb.label)}
+            </button>
+          ))}
+        </nav>
+      )}
+      {toastTxt && <div className="toast">{toastTxt}</div>}
+    </Ctx.Provider>
+  )
+}
