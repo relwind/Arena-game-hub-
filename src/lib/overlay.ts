@@ -20,8 +20,10 @@ interface ArenaOverlayPlugin {
   }): Promise<void>
   hideBubble(): Promise<void>
   isBubbleShown(): Promise<{ shown: boolean; live: boolean }>
+  retryStartLive(): Promise<void>
   addListener(eventName: 'liveStateChanged', cb: (data: { live: boolean }) => void): any
   addListener(eventName: 'endRequested', cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void): any
+  addListener(eventName: 'liveProjectionNeeded', cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void): any
 }
 
 const ArenaOverlay = registerPlugin<ArenaOverlayPlugin>('ArenaOverlay')
@@ -31,8 +33,12 @@ export function overlayAvailable() {
 }
 
 /**
- * Demande les deux permissions nécessaires (affichage par-dessus les autres apps,
- * puis capture d'écran) et lance la bulle flottante pour un match donné.
+ * Demande seulement les permissions nécessaires pour OUVRIR la bulle (affichage par-dessus
+ * les autres apps), puis la lance pour un match donné. La capture d'écran n'est PAS demandée
+ * ici : le joueur doit pouvoir échanger le code de salle et discuter même s'il n'a pas
+ * l'intention de lancer le live pour cette partie, ou s'il refuse/ignore ce dialogue système.
+ * Elle n'est demandée qu'au moment où le joueur tape « Démarrer le live » dans la bulle, à la
+ * volée (voir onArenaLiveProjectionNeeded / retryArenaLiveAfterProjectionPrompt ci-dessous).
  * Doit être appelé pendant que l'appli Arena est au premier plan.
  */
 export async function startArenaBubble(args: {
@@ -49,15 +55,13 @@ export async function startArenaBubble(args: {
   let perm = await ArenaOverlay.hasOverlayPermission()
   if (!perm.granted) perm = await ArenaOverlay.requestOverlayPermission()
   if (!perm.granted) throw new Error('overlay_denied')
-  const proj = await ArenaOverlay.requestProjectionPermission()
-  if (!proj.granted) throw new Error('projection_denied')
   // Son du jeu en live : facultatif, on ne bloque jamais la bulle si le joueur refuse
   // ou si le micro n'est pas disponible — le live continue simplement sans le son.
   let audioAllowed = false
   try {
     const mic = await ArenaOverlay.requestMicPermission()
     audioAllowed = !!mic.granted
-  } catch { /* pas grave : live vidéo seule */ }
+  } catch { /* pas grave : live vidéo seule, si jamais activé */ }
   await ArenaOverlay.showBubble({ sessionId: '', matchId: '', roomId: '', audioAllowed, ...args })
 }
 
@@ -80,6 +84,35 @@ export function onArenaLiveStateChanged(cb: (live: boolean) => void) {
       else if (typeof handle?.then === 'function') handle.then((h: any) => h.remove())
     },
   }
+}
+
+/**
+ * Appelé quand le joueur revient sur Arena parce qu'il a tapé « Démarrer le live » dans la
+ * bulle alors qu'aucune autorisation de capture d'écran valide n'était disponible (jamais
+ * demandée, refusée, ou déjà consommée par un live précédent de cette même session de bulle).
+ * Câblé une fois pour toutes dans App.tsx, qui appelle retryArenaLiveAfterProjectionPrompt().
+ */
+export function onArenaLiveProjectionNeeded(cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void) {
+  if (!overlayAvailable()) return { remove: () => {} }
+  const handle: any = ArenaOverlay.addListener('liveProjectionNeeded', cb)
+  return {
+    remove: () => {
+      if (typeof handle?.remove === 'function') handle.remove()
+      else if (typeof handle?.then === 'function') handle.then((h: any) => h.remove())
+    },
+  }
+}
+
+/**
+ * Redemande l'autorisation de capture d'écran pendant qu'Arena est au premier plan (seule une
+ * Activity peut déclencher ce dialogue système), puis relance le live dans la bulle si elle
+ * est accordée. Si le joueur refuse à nouveau, on ne fait rien de plus : la bulle reste ouverte
+ * et utilisable normalement, le live reste simplement indisponible pour cette partie.
+ */
+export async function retryArenaLiveAfterProjectionPrompt() {
+  if (!overlayAvailable()) return
+  const proj = await ArenaOverlay.requestProjectionPermission()
+  if (proj.granted) await ArenaOverlay.retryStartLive()
 }
 
 /**
