@@ -138,6 +138,19 @@ class ArenaOverlayPlugin : Plugin() {
         call.resolve(ret)
     }
 
+    /**
+     * Appelé par le JS une fois revenu au premier plan après que le joueur a tapé
+     * « Démarrer le live » dans la bulle alors qu'aucune autorisation de capture d'écran
+     * valide n'était disponible (voir requestLiveProjectionAndRetry côté OverlayService) :
+     * relance simplement la tentative de démarrage du live, qui réussira cette fois si
+     * requestProjectionPermission vient d'être accordée.
+     */
+    @PluginMethod
+    fun retryStartLive(call: PluginCall) {
+        OverlayService.instance?.retryLiveAfterProjectionGranted()
+        call.resolve()
+    }
+
     /** Appelé par OverlayService pour remonter un évènement au JS (liveStateChanged, screenshotTaken…). */
     fun emit(eventName: String, data: JSObject) {
         notifyListeners(eventName, data)
