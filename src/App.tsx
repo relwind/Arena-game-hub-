@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { App as CapApp } from '@capacitor/app'
 import { startPush, onPushNotificationTapped } from './lib/push'
-import { onArenaEndRequested } from './lib/overlay'
+import { onArenaEndRequested, onArenaLiveProjectionNeeded, retryArenaLiveAfterProjectionPrompt } from './lib/overlay'
 import { sb } from './lib/supabase'
 import { Ctx, Route, Spin, q } from './lib/ui'
 import { useT } from './lib/i18n'
@@ -105,6 +105,16 @@ export default function App() {
     const sub = onArenaEndRequested(({ matchId, roomId, mode }) => {
       if (mode === 'room' && roomId) navRef.current?.go('rplay', { id: roomId })
       else if (matchId) navRef.current?.go('match', { id: matchId })
+    })
+    return () => sub.remove()
+  }, [])
+
+  // Le joueur a tapé « Démarrer le live » dans la bulle alors qu'aucune autorisation de
+  // capture d'écran valide n'était disponible : la bulle a ramené Arena au premier plan et
+  // attend qu'on la redemande ici, puis qu'on relance le live si elle est accordée.
+  useEffect(() => {
+    const sub = onArenaLiveProjectionNeeded(() => {
+      retryArenaLiveAfterProjectionPrompt()
     })
     return () => sub.remove()
   }, [])
