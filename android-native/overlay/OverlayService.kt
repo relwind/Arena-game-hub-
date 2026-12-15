@@ -72,6 +72,11 @@ class OverlayService : Service() {
 
         @Volatile var isRunning = false
         @Volatile var isLive = false
+
+        // Instance du service en cours, pour que le plugin (retryStartLive) puisse relancer
+        // une tentative de démarrage du live après que le JS a obtenu une autorisation de
+        // capture d'écran fraîche — voir requestLiveProjectionAndRetry ci-dessous.
+        @Volatile var instance: OverlayService? = null
     }
 
     private lateinit var wm: WindowManager
@@ -114,6 +119,11 @@ class OverlayService : Service() {
     private var matchPoll: Runnable? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        instance = this
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -274,19 +284,17 @@ class OverlayService : Service() {
         wm.addView(view, params)
     }
 
-    /** Conditions de démarrage du live : session Arena valide, jeton de capture pas déjà
-     *  consommé, et salle active en compétition. */
+    /** Conditions de démarrage du live qui bloquent vraiment (rien à voir avec la capture
+     *  d'écran : son autorisation est demandée à la volée dans startLive() si besoin, voir
+     *  requestLiveProjectionAndRetry). */
     private fun liveAllowed(): Boolean {
         if (accessToken.isEmpty() || userId.isEmpty()) return false
-        if (pendingProjectionResultCode == null || pendingProjectionData == null || projectionTokenUsed) return false
         if (mode == "match" && roomCode == null) return false
         return true
     }
 
     private fun liveBlockedReason(): String = when {
         accessToken.isEmpty() || userId.isEmpty() -> "Session Arena perdue. Rouvre l'application pour relancer le live."
-        pendingProjectionResultCode == null || pendingProjectionData == null || projectionTokenUsed ->
-            "Autorisation de capture d'écran épuisée (déjà utilisée). Reviens sur Arena pour relancer le live."
         else -> "La salle n'est pas encore active : attends que le code de la salle soit envoyé."
     }
 
@@ -561,9 +569,9 @@ class OverlayService : Service() {
         }
     }
 
-    /** Bouton « Terminer » : arrête le live, ramène Arena au premier plan directement sur la saisie du score, puis ferme la bulle. */
-    private fun endAndReturnToArena() {
-        if (isLive) stopLive()
+    /** Ramène Arena au premier plan, sans rien arrêter côté bulle : utilisé pour « Terminer »
+     *  comme pour redemander une autorisation système (capture d'écran), qui exige une Activity. */
+    private fun bringArenaToForeground() {
         try {
             val launch = packageManager.getLaunchIntentForPackage(packageName)
             if (launch != null) {
@@ -573,6 +581,12 @@ class OverlayService : Service() {
         } catch (e: Exception) {
             toast("Impossible de revenir sur Arena.")
         }
+    }
+
+    /** Bouton « Terminer » : arrête le live, ramène Arena au premier plan directement sur la saisie du score, puis ferme la bulle. */
+    private fun endAndReturnToArena() {
+        if (isLive) stopLive()
+        bringArenaToForeground()
         pluginRef?.emit(
             "endRequested",
             JSObject().put("matchId", matchId).put("roomId", roomId).put("mode", mode)
@@ -583,21 +597,26 @@ class OverlayService : Service() {
     // ---------------------------------------------------------------- live (capture d'écran + signal serveur)
 
     private fun startLive() {
-        // Session morte (processus Arena tué puis service relancé seul par START_STICKY) ou
-        // salle de compétition pas encore active (code non envoyé) : voir liveAllowed().
         if (!liveAllowed()) { toast(liveBlockedReason()); return }
         val resultCode = pendingProjectionResultCode
         val data = pendingProjectionData
-        if (resultCode == null || data == null) {
-            toast("Autorisation de capture d'écran manquante. Rouvrez Arena pour l'accorder.")
+        if (resultCode == null || data == null || projectionTokenUsed) {
+            // Aucune autorisation de capture d'écran valide (jamais demandée, refusée, ou déjà
+            // consommée par un live précédent) : on ne bloque pas la bulle pour ça — elle est
+            // ouverte depuis longtemps sans que le joueur ait forcément voulu lancer le live.
+            // On la demande seulement maintenant, à la volée, en ramenant Arena au premier plan
+            // (seule une Activity peut déclencher ce dialogue système). Le JS écoute
+            // « liveProjectionNeeded » et relance startLive() via retryStartLive() une fois
+            // l'autorisation obtenue.
+            requestLiveProjectionAndRetry()
             return
         }
-        val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
         try {
             // Un jeton de MediaProjection est à usage unique pour toute sa durée de vie : on le
             // marque consommé ICI, avant même de savoir si la capture réussit, car Android ne
             // permet de toute façon plus aucune nouvelle tentative avec ce même jeton ensuite.
             projectionTokenUsed = true
+            val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
             val projection = mgr.getMediaProjection(resultCode, data)
             mediaProjection = projection
             // Obligatoire depuis Android 14 : un callback doit être enregistré avant toute
@@ -627,6 +646,24 @@ class OverlayService : Service() {
         } catch (e: Exception) {
             toast("Impossible de démarrer le live : ${e.message}")
         }
+    }
+
+    /** Ramène Arena au premier plan et demande au JS de redemander l'autorisation de capture
+     *  d'écran, puis de rappeler retryStartLive() — voir startLive(). */
+    private fun requestLiveProjectionAndRetry() {
+        bringArenaToForeground()
+        toast("Reviens sur Arena pour autoriser le live…")
+        pluginRef?.emit(
+            "liveProjectionNeeded",
+            JSObject().put("matchId", matchId).put("roomId", roomId).put("mode", mode)
+        )
+    }
+
+    /** Appelé par le plugin (retryStartLive) une fois qu'une autorisation de capture d'écran
+     *  fraîche a été obtenue côté JS : retente simplement startLive(), qui cette fois trouvera
+     *  un jeton valide dans pendingProjectionResultCode/pendingProjectionData. */
+    fun retryLiveAfterProjectionGranted() {
+        handler.post { startLive() }
     }
 
     /** Récupère un jeton LiveKit auprès du serveur Arena, puis publie l'écran capturé ci-dessus comme flux vidéo. */
@@ -858,6 +895,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         stopEverything()
+        if (instance === this) instance = null
         super.onDestroy()
     }
 }
