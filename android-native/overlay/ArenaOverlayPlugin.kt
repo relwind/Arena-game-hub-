@@ -60,6 +60,33 @@ class ArenaOverlayPlugin : Plugin() {
         val ret = JSObject(); ret.put("granted", Settings.canDrawOverlays(context)); call.resolve(ret)
     }
 
+    /** Exemption d'optimisation de batterie : sans elle, beaucoup de surcouches constructeur
+     *  (Huawei/EMUI, mais aussi Xiaomi/MIUI, Oppo/ColorOS…) tuent le service de la bulle dès
+     *  qu'Arena passe en arrière-plan, ce qui coupe la bulle en plein match sans explication.
+     *  Facultative : refusée, la bulle continue, juste plus vulnérable à ce genre de nettoyage. */
+    @PluginMethod
+    fun hasBatteryOptimizationExemption(call: PluginCall) {
+        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        val ret = JSObject(); ret.put("granted", pm.isIgnoringBatteryOptimizations(context.packageName)); call.resolve(ret)
+    }
+
+    @PluginMethod
+    fun requestBatteryOptimizationExemption(call: PluginCall) {
+        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        if (pm.isIgnoringBatteryOptimizations(context.packageName)) {
+            val ret = JSObject(); ret.put("granted", true); call.resolve(ret); return
+        }
+        val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + context.packageName))
+        startActivityForResult(call, intent, "batteryOptimizationResult")
+    }
+
+    @ActivityCallback
+    private fun batteryOptimizationResult(call: PluginCall?, result: ActivityResult?) {
+        if (call == null) return
+        val pm = context.getSystemService(android.content.Context.POWER_SERVICE) as android.os.PowerManager
+        val ret = JSObject(); ret.put("granted", pm.isIgnoringBatteryOptimizations(context.packageName)); call.resolve(ret)
+    }
+
     @PluginMethod
     fun requestProjectionPermission(call: PluginCall) {
         val mgr = context.getSystemService(android.content.Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
