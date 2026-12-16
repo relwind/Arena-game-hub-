@@ -152,7 +152,11 @@ if (!man2.includes('SYSTEM_ALERT_WINDOW')) {
     `    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />\n` +
     `    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />\n` +
     // Son du jeu diffusé en live (capture audio système), seulement si le joueur l'autorise.
-    `    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n\n    <application`
+    `    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n\n` +
+    // Demander l'exemption d'optimisation de batterie : sans ça, beaucoup de surcouches
+    // constructeur (Huawei/EMUI, Xiaomi/MIUI, Oppo/ColorOS…) tuent le service de la bulle
+    // dès qu'Arena passe en arrière-plan, coupant la bulle en plein match sans explication.
+    `    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />\n\n    <application`
   )
 }
 if (!man2.includes('app.arena.overlay.OverlayService')) {
