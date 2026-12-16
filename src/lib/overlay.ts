@@ -3,6 +3,8 @@ import { registerPlugin, Capacitor } from '@capacitor/core'
 interface ArenaOverlayPlugin {
   hasOverlayPermission(): Promise<{ granted: boolean }>
   requestOverlayPermission(): Promise<{ granted: boolean }>
+  hasBatteryOptimizationExemption(): Promise<{ granted: boolean }>
+  requestBatteryOptimizationExemption(): Promise<{ granted: boolean }>
   requestProjectionPermission(): Promise<{ granted: boolean }>
   hasMicPermission(): Promise<{ granted: boolean }>
   requestMicPermission(): Promise<{ granted: boolean }>
@@ -55,6 +57,11 @@ export async function startArenaBubble(args: {
   let perm = await ArenaOverlay.hasOverlayPermission()
   if (!perm.granted) perm = await ArenaOverlay.requestOverlayPermission()
   if (!perm.granted) throw new Error('overlay_denied')
+  // Exemption d'optimisation de batterie : facultative, ne bloque jamais la bulle si le
+  // joueur refuse. Sur beaucoup de téléphones (Huawei/EMUI en tête, mais aussi Xiaomi,
+  // Oppo…), le système tue sinon le service de la bulle dès qu'Arena passe en arrière-plan,
+  // ce qui coupait la bulle en plein match sans que le joueur comprenne pourquoi.
+  try { await ArenaOverlay.requestBatteryOptimizationExemption() } catch { /* pas grave */ }
   // Son du jeu en live : facultatif, on ne bloque jamais la bulle si le joueur refuse
   // ou si le micro n'est pas disponible — le live continue simplement sans le son.
   let audioAllowed = false
