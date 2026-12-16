@@ -239,6 +239,13 @@ class OverlayService : Service() {
         val liveLabel = view.findViewById<TextView>(R.id.arenaBtnLiveLabel)
         updateLiveMenuLabel(liveBtn, liveIcon, liveLabel)
 
+        // En match amical, « Terminer » ramène sur un écran SANS saisie de score (juste un
+        // bouton « Terminer la partie ») : le libellé par défaut de ce bouton, pensé pour la
+        // compétition (où le score ET une capture d'écran sont obligatoires), induirait en
+        // erreur un joueur en salle amicale qui s'attendrait à devoir entrer un score.
+        view.findViewById<TextView>(R.id.arenaBtnEndLabel).text =
+            if (mode == "room") "Terminer et revenir sur Arena" else "Terminer et saisir le score"
+
         liveBtn.setOnClickListener {
             if (!isLive && !liveAllowed()) { toast(liveBlockedReason()); return@setOnClickListener }
             removeView(menuView); menuView = null
@@ -525,8 +532,12 @@ class OverlayService : Service() {
         when {
             kickedAt != null -> {
                 title.text = "Partie en cours"
+                // Pas de bouton « capture d'écran » dans le menu de la bulle (retiré, voir
+                // toggleMenu) : la capture du score final se fait avec la capture d'écran du
+                // téléphone, puis se téléverse dans Arena au moment d'envoyer le score — ne
+                // pas laisser croire que la bulle s'en charge elle-même.
                 body.text = (if (isLive) "🔴 Live en cours.\n\n" else "") +
-                    "La partie a été lancée. Ferme cet écran pour accéder au menu (live, capture d'écran, chat).\n\nLa capture d'écran du score final sera obligatoire pour valider le match."
+                    "La partie a été lancée. Ferme cet écran pour accéder au menu (live, chat).\n\nÀ la fin, reviens sur Arena pour saisir le score : une capture d'écran du score final (fais-la toi-même avec ton téléphone) sera obligatoire pour valider le match."
             }
             hostId == null -> {
                 title.text = "En attente"
