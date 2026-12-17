@@ -337,7 +337,7 @@ export function CompDetail({ id }: { id: string }) {
           ) : <div className="small muted">Le tirage n'a pas encore eu lieu.</div>}
         </div>
       )}
-      {tab === 'rule' && <div className="card small pre">{c.rules || "L'organisateur n'a pas ajouté de règlement. Les règles générales d'Arena s'appliquent : forfait 10 minutes après l'heure, retour 5 minutes après une déconnexion, contestation possible après validation."}</div>}
+      {tab === 'rule' && <div className="card small pre">{c.rules || "L'organisateur n'a pas ajouté de règlement. Les règles générales d'Arena s'appliquent : forfait 15 minutes après l'heure, retour 5 minutes après une déconnexion, contestation possible après validation."}</div>}
 
       <ErrBox text={err} />
       <div className="stack" style={{ marginTop: 14, position: 'sticky', bottom: 74, zIndex: 4 }}>
