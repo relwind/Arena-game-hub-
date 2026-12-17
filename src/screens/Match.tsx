@@ -8,6 +8,7 @@ export function MatchRoom({ id }: { id: string }) {
   const { me, toast } = useApp()
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [noShowBusy, setNoShowBusy] = useState(false)
   const [sa, setSa] = useState('')
   const [sb_, setSb] = useState('')
   const [code, setCode] = useState('')
@@ -84,6 +85,7 @@ export function MatchRoom({ id }: { id: string }) {
   const checkinAt = m.scheduled_at ? new Date(m.scheduled_at).getTime() - 3600e3 : 0
   const preMatch = !decided && Date.now() < checkinAt
   const A = names[m.player_a] || '?', B = names[m.player_b] || '?'
+  const matchLate = !!m.scheduled_at && Date.now() > new Date(m.scheduled_at).getTime()
 
   const act = async (fn: () => Promise<any>, ok?: string) => {
     setBusy(true); setErr('')
@@ -105,6 +107,24 @@ export function MatchRoom({ id }: { id: string }) {
       await rpc('submit_result', { _match: id, _sa: a, _sb: b, _proof: proof })
       setCap(null)
     }, 'Score envoyé')
+  }
+  // Signaler l'absence de l'adversaire : au lieu d'attendre en silence qu'un job serveur
+  // (jusqu'à 1 minute de délai) règle la question tout seul, le joueur présent obtient un
+  // retour immédiat — soit il gagne tout de suite, soit on lui dit précisément combien de
+  // temps patienter encore avant de pouvoir le refaire.
+  const reportNoShow = async () => {
+    setNoShowBusy(true); setErr('')
+    try {
+      const r = await rpc('report_no_show', { _match: id })
+      if (typeof r === 'string' && r.startsWith('wait:')) {
+        const mm = Math.max(1, Math.ceil(parseInt(r.slice(5), 10) / 60))
+        setErr(`Ton adversaire a encore ${mm} minute${mm > 1 ? 's' : ''} pour se présenter avant que tu puisses le déclarer absent.`)
+      } else {
+        toast('Absence confirmée : tu gagnes ce match.')
+        await reload()
+      }
+    } catch (e: any) { setErr(errMsg(e)) }
+    setNoShowBusy(false)
   }
 
   return (
@@ -170,6 +190,21 @@ export function MatchRoom({ id }: { id: string }) {
                 <span className={'badge ' + (oppReady ? 'b-ok' : 'b-wait')}>Adversaire : {oppReady ? 'prêt' : 'pas prêt'}</span>
               </div>
               {!myReady && <button className="btn" disabled={busy} onClick={() => act(() => rpc('set_ready', { _match: id }), 'Tu es prêt')}>Je suis prêt</button>}
+              {matchLate && !oppReady && (
+                <div className="card small stack" style={{ borderColor: 'var(--live)' }}>
+                  <b>Ton adversaire ne s'est pas présenté ?</b>
+                  <div className="muted">
+                    {myReady
+                      ? "Tu es prêt depuis le début prévu du match. Si ton adversaire ne se montre toujours pas, tu peux signaler son absence : passé le délai du règlement, tu gagnes automatiquement le match."
+                      : "Déclare-toi d'abord « prêt » ci-dessus, puis reviens ici si ton adversaire ne se présente toujours pas."}
+                  </div>
+                  {myReady && (
+                    <button className="btn ghost" style={{ color: 'var(--live)' }} disabled={busy || noShowBusy} onClick={reportNoShow}>
+                      {noShowBusy ? 'Vérification…' : "Mon adversaire ne s'est pas présenté"}
+                    </button>
+                  )}
+                </div>
+              )}
               {!overlayAvailable() ? (
                 <div className="small muted">🫧 La bulle flottante n'est disponible que dans l'application Android installée (pas dans un navigateur).</div>
               ) : !m.ready_both_at ? (
