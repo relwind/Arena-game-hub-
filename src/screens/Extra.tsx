@@ -153,6 +153,13 @@ export function Settings() {
 
 /* ---------- Profil public + signalement + blocage ---------- */
 const REASONS = ['Insultes ou harcèlement', 'Triche', 'Faux profil ou usurpation', 'Photo, pseudo ou bio inappropriés', 'Autre']
+const LEVEL_COLOR: Record<string, string | undefined> = {
+  'Nouveau': undefined,
+  'Excellent': 'var(--ok)',
+  'Fiable': 'var(--ok)',
+  'Correct': 'var(--gold)',
+  'À surveiller': 'var(--live)',
+}
 
 export function PublicProfile({ id }: { id: string }) {
   const { me, nav, toast } = useApp()
@@ -194,8 +201,14 @@ export function PublicProfile({ id }: { id: string }) {
       <div className="card" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)' }}>
         <div className="stat"><b>{st?.played ?? 0}</b><span className="small muted">Joué(s)</span></div>
         <div className="stat"><b>{st?.win_rate != null ? st.win_rate + ' %' : '–'}</b><span className="small muted">Taux de réussite</span></div>
-        <div className="stat"><b>{(data.rep as any) ?? 0}</b><span className="small muted">Réputation</span></div>
+        <div className="stat"><b>{(data.rep as any) ?? 0}</b><span className="small muted">Réputation (amical)</span></div>
       </div>
+      {st?.level && (
+        <div className="card mt small row">
+          <span className="grow">Fiabilité en compétition</span>
+          <b style={{ color: LEVEL_COLOR[st.level] }}>{st.level}</b>
+        </div>
+      )}
       {!self && (
         <div className="stack" style={{ marginTop: 14 }}>
           {data.rel === 'none' && <button className="btn" disabled={busy} onClick={() => act(() => rpc('request_friend', { _other: id }), 'Demande envoyée')}>Ajouter en ami</button>}
