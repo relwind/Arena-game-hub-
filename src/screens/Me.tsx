@@ -4,6 +4,14 @@ import { useApp, useLoad, q, rpc, fmt, Top, Spin, ErrBox, errMsg } from '../lib/
 import { OrganizerHome } from './Manage'
 import { AvatarPicker } from '../lib/img'
 
+const LEVEL_COLOR: Record<string, string | undefined> = {
+  'Nouveau': undefined,
+  'Excellent': 'var(--ok)',
+  'Fiable': 'var(--ok)',
+  'Correct': 'var(--gold)',
+  'À surveiller': 'var(--live)',
+}
+
 export function Me() {
   const { me, nav, refreshMe, toast } = useApp()
   const [efb, setEfb] = useState<string | null>(null)
@@ -56,8 +64,14 @@ export function Me() {
           <div className="card mt" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)' }}>
             <div className="stat"><b>{st?.played ?? 0}</b><span className="small muted">Joué(s)</span></div>
             <div className="stat"><b>{st?.win_rate != null ? st.win_rate + ' %' : '–'}</b><span className="small muted">Taux de réussite</span></div>
-            <div className="stat"><b>{data?.rep ?? 0}</b><span className="small muted">Réputation</span></div>
+            <div className="stat"><b>{data?.rep ?? 0}</b><span className="small muted">Réputation (amical)</span></div>
           </div>
+          {st?.level && (
+            <div className="card mt small row">
+              <span className="grow">Fiabilité en compétition</span>
+              <b style={{ color: LEVEL_COLOR[st.level] }}>{st.level}</b>
+            </div>
+          )}
           {isOrg && data?.org && (
             <>
               <div className="small muted" style={{ margin: '12px 0 6px' }}>Mes compétitions</div>
