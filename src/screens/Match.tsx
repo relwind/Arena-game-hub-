@@ -151,7 +151,7 @@ export function MatchRoom({ id }: { id: string }) {
           {!forf ? <button className="btn ghost" style={{ color: 'var(--live)' }} onClick={() => setForf(true)}>Déclarer forfait pour ce match</button> : (
             <div className="card stack" style={{ borderColor: 'var(--live)' }}>
               <b>Déclarer forfait ?</b>
-              <div className="small muted">Ton adversaire gagne le match. Cette action est définitive et compte comme un abandon dans ta réputation.</div>
+              <div className="small muted">Ton adversaire gagne le match. Cette action est définitive : elle compte comme un abandon dans ta fiabilité (visible sur ton profil) et peut entraîner une suspension de tes inscriptions si ça se répète.</div>
               <div className="row"><button className="btn ghost" onClick={() => setForf(false)}>Retour</button>
                 <button className="btn" style={{ background: 'var(--live)' }} disabled={busy} onClick={() => act(async () => { await rpc('forfeit_match', { _match: id }); setForf(false) }, 'Forfait enregistré')}>Confirmer</button></div>
             </div>
