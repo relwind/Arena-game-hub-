@@ -20,6 +20,10 @@ export function MatchRoom({ id }: { id: string }) {
   const [bubbleShown, setBubbleShown] = useState(false)
   const [bubbleLive, setBubbleLive] = useState(false)
   const [confirming, setConfirming] = useState(true) // propose d'abord de confirmer le score de l'adversaire, s'il y en a un
+  const [alertOrg, setAlertOrg] = useState(false)
+  const [alertMsg, setAlertMsg] = useState('')
+  const [alertBusy, setAlertBusy] = useState(false)
+  const [alertSent, setAlertSent] = useState(false)
 
   useEffect(() => {
     arenaBubbleStatus().then((s) => { setBubbleShown(s.shown); setBubbleLive(s.live) })
@@ -126,6 +130,20 @@ export function MatchRoom({ id }: { id: string }) {
     } catch (e: any) { setErr(errMsg(e)) }
     setNoShowBusy(false)
   }
+  // Joindre l'organisateur/staff sans passer par la bulle flottante Android (qui n'existe
+  // pas sur le web et que tout le monde n'a pas ouverte) : dispo à tout moment pendant le match.
+  const sendAlert = async () => {
+    const t = alertMsg.trim()
+    if (t.length < 3) return setErr('Explique brièvement le problème.')
+    setAlertBusy(true); setErr('')
+    try {
+      await rpc('alert_organizer', { _match: id, _body: t })
+      setAlertMsg(''); setAlertOrg(false); setAlertSent(true)
+      toast("L'organisateur a été prévenu")
+      await reload()
+    } catch (e: any) { setErr(errMsg(e)) }
+    setAlertBusy(false)
+  }
 
   return (
     <section className="screen">
@@ -145,6 +163,26 @@ export function MatchRoom({ id }: { id: string }) {
           </div>
         )}
       </div>
+
+      {player && !isStaff && (
+        <div className="mt">
+          {!alertOrg ? (
+            <button className="btn ghost small" onClick={() => setAlertOrg(true)}>
+              {alertSent ? "Problème déjà signalé · Recontacter l'organisateur" : "Signaler un problème à l'organisateur"}
+            </button>
+          ) : (
+            <div className="card stack" style={{ borderColor: 'var(--gold)' }}>
+              <b>Décrire le problème</b>
+              <div className="small muted">L'organisateur et le staff actif de la compétition seront prévenus immédiatement, et ton message sera visible dans la discussion ci-dessous.</div>
+              <textarea className="in" rows={3} maxLength={500} placeholder="Ex. : mon adversaire ne répond plus, impossible d'obtenir le code de salle…" value={alertMsg} onChange={(e) => setAlertMsg(e.target.value)} />
+              <div className="row">
+                <button className="btn ghost" onClick={() => setAlertOrg(false)}>Annuler</button>
+                <button className="btn" style={{ background: 'var(--gold)' }} disabled={alertBusy || alertMsg.trim().length < 3} onClick={sendAlert}>{alertBusy ? 'Envoi…' : 'Prévenir l\'organisateur'}</button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {player && !decided && m.player_a && m.player_b && (
         <div className="mt">
@@ -235,7 +273,7 @@ export function MatchRoom({ id }: { id: string }) {
                       <div className="card small stack" style={{ borderColor: late ? 'var(--live)' : 'var(--gold)' }}>
                         <div style={{ color: late ? 'var(--live)' : undefined }}>
                           {late
-                            ? "Délai dépassé : si le souci persiste, utilise « Contacter l'organisateur » dans la bulle."
+                            ? "Délai dépassé : si le souci persiste, utilise « Signaler un problème à l'organisateur » plus haut."
                             : `Temps pour créer la salle et envoyer le code : ${mm}:${String(ss).padStart(2, '0')}`}
                         </div>
                         <div className="muted">Pense à activer le live si tu veux — la capture d'écran sera obligatoire à la fin du match.</div>
@@ -328,8 +366,8 @@ export function MatchRoom({ id }: { id: string }) {
           <div className="stack" style={{ margin: '10px 0', maxHeight: 260, overflowY: 'auto' }}>
             {!msgs.length && <div className="small muted">Échangez ici votre code eFootball et vos messages.</div>}
             {msgs.map((x: any) => (
-              <div key={x.id} className={'bubble' + (x.user_id === me.id ? ' me' : '') + (x.kind === 'code' ? ' code' : '')}>
-                <small>{x.user_id === me.id ? 'Toi' : names[x.user_id]}{x.kind === 'code' ? ' · code de salle' : ''}</small>{x.body}
+              <div key={x.id} className={'bubble' + (x.user_id === me.id ? ' me' : '') + (x.kind === 'code' ? ' code' : '')} style={x.kind === 'staff_alert' ? { borderColor: 'var(--gold)' } : undefined}>
+                <small>{x.user_id === me.id ? 'Toi' : names[x.user_id]}{x.kind === 'code' ? ' · code de salle' : ''}{x.kind === 'staff_alert' ? ' · signalement à l\'organisateur' : ''}</small>{x.body}
               </div>
             ))}
             <div ref={chatEnd} />
