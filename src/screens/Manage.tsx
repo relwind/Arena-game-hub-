@@ -210,7 +210,7 @@ export function CompManage({ id }: { id: string }) {
                 <div className="row">
                   <input className="in" inputMode="numeric" placeholder="A" style={{ width: 64 }} value={sc[m.id]?.[0] ?? ''} onChange={(e) => setSc({ ...sc, [m.id]: [e.target.value, sc[m.id]?.[1] ?? ''] })} />
                   <input className="in" inputMode="numeric" placeholder="B" style={{ width: 64 }} value={sc[m.id]?.[1] ?? ''} onChange={(e) => setSc({ ...sc, [m.id]: [sc[m.id]?.[0] ?? '', e.target.value] })} />
-                  <button className="btn" disabled={busy} onClick={() => act(async () => { const [a, b] = sc[m.id] || []; if (a === '' || b === '' || a == null || b == null) throw new Error('Entre les deux scores.'); await rpc('staff_set_result', { _match: m.id, _sa: Number(a), _sb: Number(b) }) }, 'Résultat enregistré')}>Valider</button>
+                  <button className="btn" disabled={busy} onClick={() => act(async () => { const [a, b] = sc[m.id] || []; if (a === '' || b === '' || a == null || b == null) throw new Error('Entre les deux scores.'); await rpc('staff_set_result', { _match: m.id, _sa: Number(a), _sb: Number(b) }) }, 'Résultat enregistré')}>Fixer le résultat</button>
                 </div>
               )}
             </div>
@@ -234,8 +234,8 @@ export function CompManage({ id }: { id: string }) {
                     <div className="row"><input className="in" inputMode="numeric" placeholder="Score A" value={v[0]} onChange={(e) => setSc({ ...sc, ['d' + d.id]: [e.target.value, v[1]] })} />
                       <input className="in" inputMode="numeric" placeholder="Score B" value={v[1]} onChange={(e) => setSc({ ...sc, ['d' + d.id]: [v[0], e.target.value] })} /></div>
                     <div className="row">
-                      <button className="btn ghost" disabled={busy} onClick={() => act(() => rpc('resolve_dispute', { _dispute: d.id, _accept: false }), 'Contestation rejetée')}>Rejeter</button>
-                      <button className="btn" disabled={busy} onClick={() => act(async () => { if (v[0] === '' || v[1] === '') throw new Error('Entre le score retenu.'); await rpc('resolve_dispute', { _dispute: d.id, _accept: true, _sa: Number(v[0]), _sb: Number(v[1]) }) }, 'Litige réglé')}>Appliquer ce score</button>
+                      <button className="btn ghost" disabled={busy} onClick={() => act(() => rpc('resolve_dispute', { _dispute: d.id, _accept: false }), 'Contestation rejetée')}>Rejeter la contestation</button>
+                      <button className="btn" disabled={busy} onClick={() => act(async () => { if (v[0] === '' || v[1] === '') throw new Error('Entre le score retenu.'); await rpc('resolve_dispute', { _dispute: d.id, _accept: true, _sa: Number(v[0]), _sb: Number(v[1]) }) }, 'Litige réglé')}>Accepter et corriger le score</button>
                     </div>
                   </>
                 )}
