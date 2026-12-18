@@ -16,7 +16,7 @@ export function Comps() {
   const [search, setSearch] = useState('')
   const { data, loading, err } = useLoad(async () => {
     const [rows, mine] = await Promise.all([
-      q<any[]>(sb.from('competitions').select('id,name,status,start_at,max_players,format,organizer_id,prize,image_url,registrations(count)').eq('registrations.status', 'registered').in('status', GROUPS[tab]).order('start_at', { ascending: tab === 'avenir' }).limit(80)),
+      q<any[]>(sb.from('competitions').select('id,name,status,start_at,max_players,format,phase,organizer_id,prize,image_url,registrations(count)').eq('registrations.status', 'registered').in('status', GROUPS[tab]).order('start_at', { ascending: tab === 'avenir' }).limit(80)),
       q<any[]>(sb.from('registrations').select('competition_id').eq('user_id', me.id).in('status', ['registered', 'waitlist', 'eliminated', 'done'])),
     ])
     const names = await namesOf(rows.map((r) => r.organizer_id))
@@ -162,6 +162,11 @@ const countdown = (d: string) => {
 }
 const ROUND_NAMES = (n: number, i: number) => (i === n - 1 ? 'Finale' : i === n - 2 ? 'Demi-finales' : i === n - 3 ? 'Quarts de finale' : `Tour ${i + 1}`)
 
+// Format réellement joué une fois le tirage fait : une compétition "Poules" avec
+// moins de 12 inscrits bascule en championnat côté serveur. Avant, l'app
+// continuait d'afficher "Poules" partout, ce qui laissait croire à une erreur.
+const actualFormat = (c: any) => (c.format === 'poules' && c.phase === 'rr' ? 'Championnat (moins de 12 inscrits)' : FORMATS[c.format])
+
 const FORMAT_ICON: Record<string, string> = { elim: 'M6 4h5v4l-3 3 3 3v4H6v-4l3-3-3-3zM13 4h5v4l-3 3 3 3v4h-5v-4l3-3-3-3z', rr: 'M12 4a8 8 0 100 16 8 8 0 000-16zM12 8v4l3 2', poules: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z' }
 function FormatIcon({ format, size = 15 }: { format: string; size?: number }) {
   return <svg viewBox="0 0 24 24" width={size} height={size} style={{ flex: 'none' }} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={FORMAT_ICON[format] || FORMAT_ICON.elim} /></svg>
@@ -169,7 +174,7 @@ function FormatIcon({ format, size = 15 }: { format: string; size?: number }) {
 function CompIcons({ c }: { c: any }) {
   return (
     <span className="row" style={{ gap: 5, display: 'inline-flex', color: 'var(--muted)' }}>
-      <span title={FORMATS[c.format]}><FormatIcon format={c.format} /></span>
+      <span title={actualFormat(c)}><FormatIcon format={c.format === 'poules' && c.phase === 'rr' ? 'rr' : c.format} /></span>
       {c.prize && <span title={'Lot : ' + c.prize} style={{ color: 'var(--gold)' }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4v2a3 3 0 003 3M17 6h3v2a3 3 0 01-3 3M12 14v4M8 20h8" /></svg></span>}
       {c.mandatory_live && <span title="Live obligatoire" style={{ color: 'var(--live)' }}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4" /></svg></span>}
     </span>
@@ -242,6 +247,7 @@ export function CompDetail({ id }: { id: string }) {
   const cd = c.status === 'open' || c.status === 'closed' ? countdown(c.start_at) : null
   const oppOf = (m: any) => names[m.player_a === me.id ? m.player_b : m.player_a] || 'adversaire à venir'
   const roundLabel = (m: any) => (m.phase === 'groups' ? 'Poules' : m.phase === 'rr' ? 'Championnat' : ROUND_NAMES(rounds, m.round_index))
+  const poulesFellBack = c.format === 'poules' && c.phase === 'rr'
 
   return (
     <section className="screen">
@@ -268,6 +274,11 @@ export function CompDetail({ id }: { id: string }) {
         </div>
       )}
       {c.status === 'ongoing' && <div className="card small mt">Compétition commencée</div>}
+      {poulesFellBack && (
+        <div className="card small mt" style={{ borderColor: 'var(--gold)' }}>
+          Moins de 12 inscrits au tirage : cette compétition se joue en <b>championnat</b> (tout le monde contre tout le monde), pas en poules.
+        </div>
+      )}
       <button className="card small mt" style={{ textAlign: 'center', width: '100%' }} onClick={() => nav.go('orgpage', { id: c.organizer_id })}>Organisateur : <b>{names[c.organizer_id] || 'Organisateur'}</b> · voir sa page</button>
 
       <div className="seg" style={{ margin: '14px 0' }}>
@@ -307,7 +318,7 @@ export function CompDetail({ id }: { id: string }) {
               )}
             </>
           )}
-          <div className="row small"><span className="muted grow">Type</span><b>{FORMATS[c.format]}</b></div>
+          <div className="row small"><span className="muted grow">Type</span><b>{actualFormat(c)}</b></div>
           <div className="row small"><span className="muted grow">Réglages des matchs</span><b>{PRESETS[c.match_preset]}</b></div>
           {c.mandatory_live && <div className="small muted">Live obligatoire pour les demi-finales et la finale.</div>}
           <h3>Récompense</h3>
