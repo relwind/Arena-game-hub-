@@ -50,6 +50,10 @@ export function RoomCreate() {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const { data: friends } = useLoad(async () => (await rpc('list_friends')) as any[], [me.id])
+  const { data: mine, reload: reloadMine } = useLoad(async () => {
+    const r = await q<any[]>(sb.from('room_players').select('room_id,rooms(id,code,status)').eq('user_id', me.id))
+    return r.map((m) => m.rooms).find((x: any) => x && ['open', 'started'].includes(x.status)) || null
+  }, [me.id])
   const fr = (friends || []).filter((f: any) => f.status === 'accepted')
   const go = async () => {
     setBusy(true); setErr('')
@@ -57,7 +61,14 @@ export function RoomCreate() {
       const r = await rpc('create_friendly_room', { _mode: '1v1', _rules: rules.trim() || null, _live_audience: live, _invite: inv })
       toast('Salle créée')
       nav.replace('room', { id: rid(r) })
-    } catch (e: any) { setErr(errMsg(e)); setBusy(false) }
+    } catch (e: any) { setErr(errMsg(e)); setBusy(false); reloadMine() }
+  }
+  const leaveMine = async () => {
+    if (!mine) return
+    setBusy(true); setErr('')
+    try { await rpc('leave_room', { _room: mine.id }); toast('Salle quittée'); await reloadMine() }
+    catch (e: any) { setErr(errMsg(e)) }
+    setBusy(false)
   }
   const seg = (opts: [string, string][], v: string, set: (x: string) => void) => (
     <div className="seg">{opts.map(([k, l]) => <button key={k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>)}</div>
@@ -65,6 +76,16 @@ export function RoomCreate() {
   return (
     <section className="screen">
       <Top title="Créer une salle" />
+      {mine && (
+        <div className="card stack" style={{ marginBottom: 14, borderColor: 'var(--gold)' }}>
+          <b>Tu as déjà une salle active · {mine.code}</b>
+          <div className="small muted">Reprends-la ou quitte-la pour pouvoir en créer une nouvelle.</div>
+          <div className="row">
+            <button className="btn ghost" disabled={busy} onClick={leaveMine}>Quitter cette salle</button>
+            <button className="btn" disabled={busy} onClick={() => nav.replace(mine.status === 'started' ? 'rplay' : 'room', { id: mine.id })}>Reprendre</button>
+          </div>
+        </div>
+      )}
       <div className="stack">
         <div><div className="small muted" style={{ marginBottom: 6 }}>Jeu</div><div className="in">eFootball · 1v1</div></div>
         <div>
@@ -85,7 +106,7 @@ export function RoomCreate() {
         <div><div className="small muted" style={{ marginBottom: 6 }}>Qui peut regarder le live</div>{seg([['all', 'Tout le monde'], ['friends', 'Amis'], ['none', 'Personne']], live, setLive)}</div>
         <div className="card small muted">La salle est privée : seuls ceux qui ont le code (ou une invitation) peuvent entrer. Le live ne démarre que si tous les joueurs l'acceptent.</div>
         <ErrBox text={err} />
-        <button className="btn" disabled={busy} onClick={go}>Créer la salle</button>
+        <button className="btn" disabled={busy || !!mine} onClick={go}>Créer la salle</button>
       </div>
     </section>
   )
