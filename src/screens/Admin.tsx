@@ -1,8 +1,13 @@
 import React, { useState } from 'react'
 import { sb } from '../lib/supabase'
 import { useApp, useLoad, q, rpc, fmt, Top, Spin, ErrBox, errMsg, namesOf } from '../lib/ui'
+import { GameBadge, CAT_ORDER } from './Games'
 
 const Empty = ({ t }: { t: string }) => <div className="card small muted">{t}</div>
+
+const slugify = (s: string) => (
+  s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '').slice(0, 30) || 'jeu'
+)
 
 export function Admin() {
   const { me, toast } = useApp()
@@ -13,9 +18,15 @@ export function Admin() {
   const [pseudo, setPseudo] = useState('')
   const [until, setUntil] = useState('')
   const [why, setWhy] = useState('')
+  const [gName, setGName] = useState('')
+  const [gCat, setGCat] = useState('Mobile')
+  const [gColor, setGColor] = useState('#2F7BFF')
+  const [gLogo, setGLogo] = useState('')
+  const [editLogoId, setEditLogoId] = useState<string | null>(null)
+  const [editLogoVal, setEditLogoVal] = useState('')
 
   const { data, loading, reload } = useLoad(async () => {
-    const [req, rep, codes, sus, log, bc, sup] = await Promise.all([
+    const [req, rep, codes, sus, log, bc, sup, games] = await Promise.all([
       q<any[]>(sb.from('organizer_requests').select('id,user_id,message,status,created_at').eq('status', 'pending').order('created_at')),
       q<any[]>(sb.from('reports').select('id,reporter_id,reported_id,reason,context,status,created_at').eq('status', 'open').order('created_at').limit(50)),
       q<any[]>(sb.from('organizer_codes').select('code,used_by,expires_at,created_at').order('created_at', { ascending: false }).limit(15)),
@@ -23,9 +34,10 @@ export function Admin() {
       q<any[]>(sb.from('admin_log').select('id,admin_id,action,target,created_at').order('created_at', { ascending: false }).limit(40)),
       q<any[]>(sb.from('broadcasts').select('id,title,body,created_at').order('created_at', { ascending: false }).limit(10)),
       q<any[]>(sb.from('support_requests').select('id,user_id,subject,body,created_at').eq('status', 'open').order('created_at').limit(50)),
+      q<any[]>(sb.from('games').select('id,name,category,active,accent_color,logo_url,sort_order').order('sort_order')),
     ])
     const names = await namesOf([...req.map((r) => r.user_id), ...rep.flatMap((r) => [r.reporter_id, r.reported_id]), ...sus.map((s) => s.user_id), ...log.map((l) => l.admin_id), ...sup.map((x) => x.user_id)])
-    return { req, rep, codes, sus, log, bc, sup, names }
+    return { req, rep, codes, sus, log, bc, sup, games, names }
   }, [me.id], 20000)
 
   const act = async (fn: () => Promise<any>, ok: string) => {
@@ -55,13 +67,29 @@ export function Admin() {
     setTitle(''); setBody('')
   }, 'Annonce publiée')
 
+  const addGame = () => act(async () => {
+    const name = gName.trim()
+    if (name.length < 2) throw new Error('Nom du jeu obligatoire.')
+    let id = slugify(name)
+    if (data?.games.some((g: any) => g.id === id)) id = `${id}-${Math.random().toString(36).slice(2, 5)}`
+    await ck(await sb.from('games').insert({ id, name, category: gCat, accent_color: gColor, logo_url: gLogo.trim() || null, sort_order: (data?.games.length || 0) + 1 }))
+    setGName(''); setGLogo('')
+  }, 'Jeu ajouté au catalogue')
+
+  const toggleGame = (g: any) => act(async () => ck(await sb.from('games').update({ active: !g.active }).eq('id', g.id)), g.active ? 'Jeu désactivé' : 'Jeu activé')
+
+  const saveLogo = (id: string) => act(async () => {
+    await ck(await sb.from('games').update({ logo_url: editLogoVal.trim() || null }).eq('id', id))
+    setEditLogoId(null)
+  }, 'Logo mis à jour')
+
   if (!me.roles.includes('admin')) return <section className="screen"><Top title="Administration" /><Empty t="Accès réservé aux administrateurs." /></section>
 
   return (
     <section className="screen">
       <Top title="Panel administrateur" />
       <div className="seg wrap" style={{ marginBottom: 14 }}>
-        {[['req', `Demandes${data?.req.length ? ' ' + data.req.length : ''}`], ['rep', `Signalements${data?.rep.length ? ' ' + data.rep.length : ''}`], ['sup', `Support${data?.sup.length ? ' ' + data.sup.length : ''}`], ['org', 'Organisateurs'], ['bc', 'Annonces'], ['log', 'Journal']].map(([k, l]) => (
+        {[['req', `Demandes${data?.req.length ? ' ' + data.req.length : ''}`], ['rep', `Signalements${data?.rep.length ? ' ' + data.rep.length : ''}`], ['sup', `Support${data?.sup.length ? ' ' + data.sup.length : ''}`], ['org', 'Organisateurs'], ['games', 'Jeux'], ['bc', 'Annonces'], ['log', 'Journal']].map(([k, l]) => (
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>
         ))}
       </div>
@@ -118,6 +146,40 @@ export function Admin() {
                 <div key={s.user_id} className="item" style={{ cursor: 'default' }}>
                   <div className="grow"><b>{nm(s.user_id)}</b><div className="small muted">Jusqu'au {fmt(s.until)} · {s.reason}</div></div>
                   <button className="badge b-ok" style={{ border: 0 }} onClick={() => act(async () => ck(await sb.from('organizer_suspensions').delete().eq('user_id', s.user_id)), 'Suspension levée')}>Lever</button>
+                </div>
+              ))}
+            </>
+          )}
+
+          {tab === 'games' && (
+            <>
+              <div className="card stack">
+                <b>Ajouter un jeu au catalogue</b>
+                <div className="small muted">Laisse « Lien du logo officiel » vide tant que tu n'as pas une autorisation confirmée de l'éditeur : Arena affiche à la place un emblème généré automatiquement (initiales sur fond coloré).</div>
+                <input className="in" placeholder="Nom du jeu (ex. EA SPORTS FC)" maxLength={60} value={gName} onChange={(e) => setGName(e.target.value)} />
+                <div className="seg wrap">{CAT_ORDER.map((c) => (<button key={c} className={gCat === c ? 'on' : ''} onClick={() => setGCat(c)}>{c}</button>))}</div>
+                <input className="in" type="color" style={{ height: 44, padding: 4 }} value={gColor} onChange={(e) => setGColor(e.target.value)} />
+                <input className="in" placeholder="Lien du logo officiel (facultatif, autorisation requise)" value={gLogo} onChange={(e) => setGLogo(e.target.value)} />
+                <button className="btn" onClick={addGame}>Ajouter</button>
+              </div>
+              {data.games.map((g: any) => (
+                <div key={g.id} className="card stack">
+                  <div className="row">
+                    <GameBadge game={g} size={44} />
+                    <div className="grow"><b>{g.name}</b><div className="small muted">{g.category}</div></div>
+                    <button className={'badge ' + (g.active ? 'b-ok' : 'b-wait')} style={{ border: 0 }} onClick={() => toggleGame(g)}>{g.active ? 'Actif' : 'Désactivé'}</button>
+                  </div>
+                  {editLogoId === g.id ? (
+                    <div className="row">
+                      <input className="in" placeholder="Lien du logo officiel" value={editLogoVal} onChange={(e) => setEditLogoVal(e.target.value)} />
+                      <button className="btn ghost" style={{ width: 'auto' }} onClick={() => setEditLogoId(null)}>Annuler</button>
+                      <button className="btn" style={{ width: 'auto' }} onClick={() => saveLogo(g.id)}>Enregistrer</button>
+                    </div>
+                  ) : (
+                    <button className="small muted" style={{ background: 'none', border: 0, textAlign: 'left', padding: 0 }} onClick={() => { setEditLogoId(g.id); setEditLogoVal(g.logo_url || '') }}>
+                      {g.logo_url ? 'Changer le logo officiel' : 'Ajouter un logo officiel (si autorisé)'}
+                    </button>
+                  )}
                 </div>
               ))}
             </>
