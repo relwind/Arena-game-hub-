@@ -17,6 +17,7 @@ import { Forgot, Settings, PublicProfile, Help, Legal, OrgPage } from './screens
 import { Messages, Conv } from './screens/Messages'
 import { CompManage } from './screens/Manage'
 import { Live, Watch } from './screens/Live'
+import { GameCatalog, GameDetail } from './screens/Games'
 
 const TABS: { name: string; key: string; label: string; icon: string }[] = [
   { name: 'home', key: 'tab.home', label: 'Accueil', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
@@ -27,7 +28,7 @@ const TABS: { name: string; key: string; label: string; icon: string }[] = [
 ]
 const TAB_NAMES = TABS.map((t) => t.name)
 const SECTION: Record<string, string> = {
-  rcreate: 'play', rjoin: 'play', room: 'play', rplay: 'play',
+  rcreate: 'play', rjoin: 'play', room: 'play', rplay: 'play', games: 'play', gamedetail: 'play',
   cdetail: 'comps', cmanage: 'comps', ccreate: 'comps', mycomps: 'comps', match: 'comps', mymatches: 'comps',
   notifs: 'me', settings: 'me', help: 'me', legal: 'me', pprof: 'home', orgpage: 'comps', messages: 'home', conv: 'home', organizer: 'me', admin: 'me', search: 'home', rules: 'home', watch: 'live',
 }
@@ -195,6 +196,8 @@ export default function App() {
       case 'me': view = <Me />; break
       case 'notifs': view = <Notifs />; break
       case 'organizer': view = <Organizer />; break
+      case 'games': view = <GameCatalog />; break
+      case 'gamedetail': view = <GameDetail id={cur.p.id} />; break
       default: view = <Home />
     }
   }
