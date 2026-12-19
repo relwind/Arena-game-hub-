@@ -11,9 +11,14 @@ const ICON = {
 
 function Card({ c, onOpen }: { c: any; onOpen: () => void }) {
   const full = c.status === 'open' && c.n >= c.max_players
+  const tagCls = full ? 'b-wait' : c.status === 'open' ? 'b-ok' : 'b-gold'
+  const tagTxt = full ? 'Complet' : c.status === 'open' ? 'Ouvert' : STATUS[c.status][0]
   return (
     <button className="card stack" onClick={onOpen} style={{ minWidth: 190, maxWidth: 190, textAlign: 'left', flex: 'none', color: 'var(--text)' }}>
-      <div className="row">{c.image_url ? <div style={{ width: 40, height: 40, borderRadius: 10, background: `center/cover url(${c.image_url})`, flex: 'none' }} /> : <GameArt size={40} />}<div className="grow small muted">{c.status === 'open' ? inTxt(c.start_at) : STATUS[c.status][0]}</div></div>
+      <div className="ccard-art">
+        {c.image_url ? <div style={{ width: 40, height: 40, borderRadius: 10, background: `center/cover url(${c.image_url})`, flex: 'none' }} /> : <GameArt size={40} />}
+        <span className={`ctag badge ${tagCls}`}>{tagTxt}</span>
+      </div>
       <b style={{ fontSize: 14 }}>{c.name}</b>
       <div className="small muted">{full ? 'Complet' : `${c.n}/${c.max_players} inscrits`}</div>
     </button>
@@ -92,15 +97,16 @@ export function Home() {
           </div>
 
           <div className="qa">
-            <button onClick={() => nav.go('rcreate')}>{ico(ICON.plus)}Créer une salle</button>
-            <button onClick={() => nav.go('rjoin')}>{ico(ICON.lock)}Rejoindre</button>
-            <button onClick={() => nav.go('mymatches')}>{ico(ICON.clock)}Mon planning</button>
-            <button onClick={() => nav.go('search')}>{ico(ICON.search)}Recherche</button>
+            <button onClick={() => nav.go('rcreate')}><span className="qaic">{ico(ICON.plus)}</span>Créer une salle</button>
+            <button onClick={() => nav.go('rjoin')}><span className="qaic">{ico(ICON.lock)}</span>Rejoindre</button>
+            <button onClick={() => nav.go('mymatches')}><span className="qaic">{ico(ICON.clock)}</span>Mon planning</button>
+            <button onClick={() => nav.go('search')}><span className="qaic">{ico(ICON.search)}</span>Recherche</button>
           </div>
 
           {!hideStart && nDone < 3 && (
             <div className="card stack" style={{ marginTop: 14 }}>
               <div className="row"><b className="grow">Pour commencer ({nDone}/3)</b><button className="small muted" style={{ background: 'none', border: 0 }} onClick={hide}>Masquer</button></div>
+              <div className="pbar3"><i style={{ width: `${Math.round((nDone / 3) * 100)}%` }} /></div>
               {steps.map((s) => (
                 <button key={s.t} className="item" onClick={s.go}>
                   <div className="tile" style={{ width: 28, height: 28, fontSize: 13, background: s.done ? 'var(--ok)' : 'var(--panel2)' }}>{s.done ? '✓' : '·'}</div>
