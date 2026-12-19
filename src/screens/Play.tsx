@@ -30,13 +30,13 @@ export function Play() {
           <div className="grow"><b>Rejoindre avec un code</b><div className="small muted">Saisis le code reçu</div></div><span className="muted">›</span>
         </button>
       </div>
-      <div className="sec"><h3>Jeu</h3></div>
-      <div className="item" style={{ cursor: 'default' }}>
+      <div className="sec"><h3>Jeu</h3><a onClick={() => nav.go('games')}>Catalogue des jeux</a></div>
+      <button className="item" style={{ cursor: 'pointer' }} onClick={() => nav.go('gamedetail', { id: 'efb' })}>
         <GameArt size={54} />
-        <div className="grow"><b>eFootball</b><div className="small muted">Mobile · 1v1</div></div>
-      </div>
+        <div className="grow"><b>eFootball Mobile</b><div className="small muted">1v1 · actif sur Arena</div></div><span className="muted">›</span>
+      </button>
       <div className="card small muted" style={{ marginTop: 12 }}>
-        Bientôt dans Arena : FIFA 24, Free Fire, Call of Duty Mobile, PUBG Mobile, Rocket League. Pour le lancement, Arena se concentre sur eFootball.
+        D'autres jeux rejoindront bientôt Arena (PUBG Mobile, Free Fire, EA SPORTS FC, Call of Duty Mobile…) — <a onClick={() => nav.go('games')} style={{ color: 'var(--cyan)', cursor: 'pointer' }}>voir le catalogue des jeux</a>.
       </div>
     </section>
   )
