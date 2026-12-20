@@ -311,12 +311,14 @@ export function Legal({ k }: { k: string }) {
 
 /* ---------- Page publique d'un organisateur ---------- */
 export function OrgPage({ id }: { id: string }) {
-  const { me, nav } = useApp()
-  const { data, loading } = useLoad(async () => {
+  const { me, nav, toast } = useApp()
+  const [busy, setBusy] = useState(false)
+  const self = id === me.id
+  const { data, loading, reload } = useLoad(async () => {
     const p = await q<any>(sb.from('profiles').select('id,username,avatar_url,bio,country,created_at').eq('id', id).single())
     const [org, comps] = await Promise.all([
       rpc('organizer_stats', { _uid: id }).catch(() => null),
-      q<any[]>(sb.from('competitions').select('id,name,status,start_at,max_players,format,image_url,registrations(count)').eq('organizer_id', id).order('start_at', { ascending: false }).limit(30)),
+      q<any[]>(sb.from('competitions').select('id,name,status,start_at,max_players,format,image_url,hidden_from_history,registrations(count)').eq('organizer_id', id).order('start_at', { ascending: false }).limit(30)),
     ])
     return { p, org: (org as any)?.[0] || org, comps }
   }, [id])
@@ -325,7 +327,16 @@ export function OrgPage({ id }: { id: string }) {
   const { p, org, comps } = data
   const flag = COUNTRIES.find((c) => c.n === p.country)?.f
   const upcoming = comps.filter((c: any) => ['open', 'closed', 'ongoing'].includes(c.status))
-  const past = comps.filter((c: any) => ['finished', 'cancelled'].includes(c.status))
+  const past = comps.filter((c: any) => ['finished', 'cancelled'].includes(c.status) && (self || !c.hidden_from_history))
+  const toggleHide = async (c: any) => {
+    setBusy(true)
+    try {
+      await rpc('toggle_competition_hidden', { _comp: c.id, _hidden: !c.hidden_from_history })
+      toast(c.hidden_from_history ? 'Compétition remise dans ton historique public' : 'Compétition masquée de ton historique public')
+      await reload()
+    } catch (e: any) { toast(errMsg(e)) }
+    setBusy(false)
+  }
   return (
     <section className="screen">
       <Top title="Organisateur" />
@@ -339,6 +350,7 @@ export function OrgPage({ id }: { id: string }) {
         <div className="stat"><b>{org?.finished ?? 0}</b><span className="small muted">Terminées</span></div>
         <div className="stat"><b>{org?.reliability_pct != null ? org.reliability_pct + ' %' : '–'}</b><span className="small muted">Fiabilité</span></div>
       </div>
+      {self && <div className="small muted" style={{ marginTop: 8 }}>La fiabilité ci-dessus compte toutes tes compétitions réellement jouées, même celles que tu masques ci-dessous de ton historique public.</div>}
       {!!upcoming.length && (
         <>
           <div className="sec" style={{ margin: '14px 0 8px' }}><h3>À venir et en cours</h3></div>
@@ -358,11 +370,18 @@ export function OrgPage({ id }: { id: string }) {
           <div className="sec" style={{ margin: '14px 0 8px' }}><h3>Historique</h3></div>
           <div className="stack">
             {past.map((c: any) => (
-              <button key={c.id} className="item" onClick={() => nav.go('cdetail', { id: c.id })}>
-                {c.image_url ? <div style={{ width: 48, height: 48, borderRadius: 10, background: `center/cover url(${c.image_url})`, flex: 'none' }} /> : <GameArt size={48} />}
-                <div className="grow"><b>{c.name}</b></div>
-                <span className={'badge ' + STATUS[c.status][1]}>{STATUS[c.status][0]}</span>
-              </button>
+              <div key={c.id} className="stack" style={{ gap: 4 }}>
+                <button className="item" onClick={() => nav.go('cdetail', { id: c.id })}>
+                  {c.image_url ? <div style={{ width: 48, height: 48, borderRadius: 10, background: `center/cover url(${c.image_url})`, flex: 'none' }} /> : <GameArt size={48} />}
+                  <div className="grow"><b>{c.name}</b>{self && c.hidden_from_history && <div className="small muted">Masquée du public</div>}</div>
+                  <span className={'badge ' + STATUS[c.status][1]}>{STATUS[c.status][0]}</span>
+                </button>
+                {self && (
+                  <button className="small" disabled={busy} style={{ alignSelf: 'flex-end', background: 'none', border: 0, color: 'var(--cyan)' }} onClick={() => toggleHide(c)}>
+                    {c.hidden_from_history ? 'Remettre dans mon historique public' : 'Masquer de mon historique public'}
+                  </button>
+                )}
+              </div>
             ))}
           </div>
         </>
