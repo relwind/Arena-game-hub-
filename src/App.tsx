@@ -18,6 +18,7 @@ import { Messages, Conv } from './screens/Messages'
 import { CompManage } from './screens/Manage'
 import { Live, Watch } from './screens/Live'
 import { GameCatalog, GameDetail } from './screens/Games'
+import { MyTeams, TeamCreate, TeamManage } from './screens/Teams'
 
 const TABS: { name: string; key: string; label: string; icon: string }[] = [
   { name: 'home', key: 'tab.home', label: 'Accueil', icon: 'M3 11l9-8 9 8M5 10v10h14V10' },
@@ -31,6 +32,7 @@ const SECTION: Record<string, string> = {
   rcreate: 'play', rjoin: 'play', room: 'play', rplay: 'play', games: 'play', gamedetail: 'play',
   cdetail: 'comps', cmanage: 'comps', ccreate: 'comps', mycomps: 'comps', match: 'comps', mymatches: 'comps',
   notifs: 'me', settings: 'me', help: 'me', legal: 'me', pprof: 'home', orgpage: 'comps', messages: 'home', conv: 'home', organizer: 'me', admin: 'me', search: 'home', rules: 'home', watch: 'live',
+  teams: 'me', teamcreate: 'comps', teammanage: 'comps',
 }
 
 export default function App() {
@@ -120,7 +122,7 @@ export default function App() {
     return () => sub.remove()
   }, [])
 
-  // Taper sur une notification (match, salle amicale, compétition ou message) amène
+  // Taper sur une notification (match, salle amicale, compétition, équipe ou message) amène
   // directement au bon écran plutôt qu'à l'accueil.
   useEffect(() => {
     const sub = onPushNotificationTapped((link) => {
@@ -132,6 +134,7 @@ export default function App() {
       else if (kind === 'room') navRef.current?.go('rplay', { id })
       else if (kind === 'comp') navRef.current?.go('cdetail', { id })
       else if (kind === 'conv') navRef.current?.go('conv', { id, name: '' })
+      else if (kind === 'team') navRef.current?.go('teammanage', { id })
     })
     return () => sub.remove()
   }, [])
@@ -198,6 +201,9 @@ export default function App() {
       case 'organizer': view = <Organizer />; break
       case 'games': view = <GameCatalog />; break
       case 'gamedetail': view = <GameDetail id={cur.p.id} />; break
+      case 'teams': view = <MyTeams />; break
+      case 'teamcreate': view = <TeamCreate comp={cur.p.comp} />; break
+      case 'teammanage': view = <TeamManage id={cur.p.id} />; break
       default: view = <Home />
     }
   }
