@@ -59,25 +59,36 @@ export function MatchRoom({ id }: { id: string }) {
 
   const { data, loading, reload } = useLoad(async () => {
     const m = await q<any>(sb.from('matches').select('*').eq('id', id).single())
-    const [comp, results, msgs, room, disp, ident] = await Promise.all([
+    const [comp, results, msgs, room, disp, ident, teamMems] = await Promise.all([
       q<any>(sb.from('competitions').select('id,name,match_preset,organizer_id,status').eq('id', m.competition_id).single()),
       q<any[]>(sb.from('match_results').select('user_id,score_a,score_b,proof_url').eq('match_id', id)),
       q<any[]>(sb.from('match_messages').select('id,user_id,kind,body,created_at').eq('match_id', id).order('created_at').limit(200)),
       q<any>(sb.from('match_room').select('room_code').eq('match_id', id).maybeSingle()),
       q<any[]>(sb.from('disputes').select('id,status,reason,opened_by').eq('match_id', id)),
       q<any[]>(sb.from('player_identity').select('user_id,arena_id').in('user_id', [m.player_a, m.player_b].filter(Boolean))),
+      (m.team_a || m.team_b)
+        ? q<any[]>(sb.from('team_members').select('team_id').in('team_id', [m.team_a, m.team_b].filter(Boolean)).eq('user_id', me.id).eq('status', 'active'))
+        : Promise.resolve([] as any[]),
     ])
     const names = await namesOf([m.player_a, m.player_b, ...msgs.map((x) => x.user_id)])
     const staff = await q<any[]>(sb.from('competition_staff').select('status').eq('competition_id', m.competition_id).eq('user_id', me.id))
-    return { m, comp, results, msgs, room, disp, ident, names, isStaff: comp.organizer_id === me.id || staff.some((s) => s.status === 'active') || me.roles.includes('admin') }
+    return { m, comp, results, msgs, room, disp, ident, names, teamMems, isStaff: comp.organizer_id === me.id || staff.some((s) => s.status === 'active') || me.roles.includes('admin') }
   }, [id], 4000)
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: 'end' }) }, [data?.msgs.length])
 
   if (loading && !data) return <section className="screen"><Top title="Match" /><Spin /></section>
   if (!data) return <section className="screen"><Top title="Match" /><div className="card">Match introuvable.</div></section>
-  const { m, comp, results, msgs, room, disp, ident, names, isStaff } = data as any
-  const iA = m.player_a === me.id, iB = m.player_b === me.id, player = iA || iB
+  const { m, comp, results, msgs, room, disp, ident, names, isStaff, teamMems } = data as any
+  // En 2v2, player_a/player_b restent les identifiants du capitaine (voir generate_draw) : les
+  // actions de match (prêt, forfait, score, litige, signalement d'absence) ne doivent être
+  // déclenchées qu'une fois par équipe, donc réservées au capitaine (isCaptainSide). L'accès à
+  // la salle elle-même (infos, chat, bulle individuelle pour diffuser son propre écran) doit en
+  // revanche être ouvert à tout membre actif de l'équipe, d'où la distinction avec `player`.
+  const onTeamA = !!m.team_a && teamMems.some((t: any) => t.team_id === m.team_a)
+  const onTeamB = !!m.team_b && teamMems.some((t: any) => t.team_id === m.team_b)
+  const iA = m.player_a === me.id || onTeamA, iB = m.player_b === me.id || onTeamB, player = iA || iB
+  const isCaptainSide = m.player_a === me.id || m.player_b === me.id
   const oppId = iA ? m.player_b : m.player_a
   const oppIdent = ident.find((x: any) => x.user_id === oppId)
   const myReady = iA ? m.ready_a_at : m.ready_b_at
@@ -183,7 +194,7 @@ export function MatchRoom({ id }: { id: string }) {
         </div>
       )}
 
-      {player && !decided && m.player_a && m.player_b && (
+      {isCaptainSide && !decided && m.player_a && m.player_b && (
         <div className="mt">
           {!forf ? <button className="btn ghost" style={{ color: 'var(--live)' }} onClick={() => setForf(true)}>Déclarer forfait pour ce match</button> : (
             <div className="card stack" style={{ borderColor: 'var(--live)' }}>
@@ -201,7 +212,7 @@ export function MatchRoom({ id }: { id: string }) {
         <div className="card mt" style={{ borderColor: 'var(--ok)' }}>
           <b>{m.forfeit ? (m.no_show ? 'Forfait (absence)' : 'Forfait (abandon)') : 'Résultat validé'}</b>
           <div className="small">Vainqueur : {names[m.winner_id] || '…'}{m.auto_validated ? ' (validé automatiquement)' : ''}</div>
-          {player && !m.forfeit && !openDispute && (
+          {isCaptainSide && !m.forfeit && !openDispute && (
             dispute === null ? <button className="btn ghost mt" onClick={() => setDispute('')}>Contester le résultat</button> : (
               <div className="stack mt">
                 <textarea className="in" placeholder="Explique le problème" value={dispute} onChange={(e) => setDispute(e.target.value)} />
@@ -226,8 +237,9 @@ export function MatchRoom({ id }: { id: string }) {
                 <span className={'badge ' + (myReady ? 'b-ok' : 'b-wait')}>Toi : {myReady ? 'prêt' : 'pas prêt'}</span>
                 <span className={'badge ' + (oppReady ? 'b-ok' : 'b-wait')}>Adversaire : {oppReady ? 'prêt' : 'pas prêt'}</span>
               </div>
-              {!myReady && <button className="btn" disabled={busy} onClick={() => act(() => rpc('set_ready', { _match: id }), 'Tu es prêt')}>Je suis prêt</button>}
-              {matchLate && !oppReady && (
+              {!myReady && isCaptainSide && <button className="btn" disabled={busy} onClick={() => act(() => rpc('set_ready', { _match: id }), 'Tu es prêt')}>Je suis prêt</button>}
+              {!myReady && !isCaptainSide && <div className="small muted">C'est ton capitaine qui confirme que l'équipe est prête.</div>}
+              {isCaptainSide && matchLate && !oppReady && (
                 <div className="card small stack" style={{ borderColor: 'var(--live)' }}>
                   <b>Ton adversaire ne s'est pas présenté ?</b>
                   <div className="muted">
@@ -295,7 +307,7 @@ export function MatchRoom({ id }: { id: string }) {
         </div>
       )}
 
-      {player && !decided && m.player_a && m.player_b && m.kicked_at && (
+      {isCaptainSide && !decided && m.player_a && m.player_b && m.kicked_at && (
         <div className="card stack mt">
           <b>Score final</b>
           {myResult ? (
