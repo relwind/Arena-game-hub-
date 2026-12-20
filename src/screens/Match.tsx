@@ -65,7 +65,7 @@ export function MatchRoom({ id }: { id: string }) {
       q<any[]>(sb.from('match_messages').select('id,user_id,kind,body,created_at').eq('match_id', id).order('created_at').limit(200)),
       q<any>(sb.from('match_room').select('room_code').eq('match_id', id).maybeSingle()),
       q<any[]>(sb.from('disputes').select('id,status,reason,opened_by').eq('match_id', id)),
-      q<any[]>(sb.from('player_identity').select('user_id,arena_id,efootball_name').in('user_id', [m.player_a, m.player_b].filter(Boolean))),
+      q<any[]>(sb.from('player_identity').select('user_id,arena_id').in('user_id', [m.player_a, m.player_b].filter(Boolean))),
     ])
     const names = await namesOf([m.player_a, m.player_b, ...msgs.map((x) => x.user_id)])
     const staff = await q<any[]>(sb.from('competition_staff').select('status').eq('competition_id', m.competition_id).eq('user_id', me.id))
@@ -159,7 +159,6 @@ export function MatchRoom({ id }: { id: string }) {
         {player && oppIdent && (
           <div className="small" style={{ marginTop: 8 }}>
             ID Arena de ton adversaire : <span className="arena-id">{oppIdent.arena_id}</span>
-            {oppIdent.efootball_name ? <div className="muted">Nom eFootball : {oppIdent.efootball_name}</div> : null}
           </div>
         )}
       </div>
