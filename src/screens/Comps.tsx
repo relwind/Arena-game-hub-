@@ -4,6 +4,7 @@ import { CoverPicker } from '../lib/img'
 import { useApp, useLoad, q, rpc, fmt, hhmm, STATUS, FORMATS, PRESETS, Top, Spin, ErrBox, errMsg, namesOf, GameArt, Av } from '../lib/ui'
 
 const GROUPS: Record<string, string[]> = { avenir: ['open', 'closed'], encours: ['ongoing'], termine: ['finished', 'cancelled'] }
+const HISTORY_DAYS = 15
 
 const DAYS = Array.from({ length: 14 }, (_, i) => i)
 const dayKey = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
@@ -15,8 +16,12 @@ export function Comps() {
   const [day, setDay] = useState(-1)
   const [search, setSearch] = useState('')
   const { data, loading, err } = useLoad(async () => {
+    let compsQ = sb.from('competitions').select('id,name,status,start_at,max_players,format,phase,organizer_id,prize,image_url,registrations(count)').eq('registrations.status', 'registered').in('status', GROUPS[tab])
+    if (tab === 'termine') {
+      compsQ = compsQ.eq('hidden_from_history', false).gte('finished_at', new Date(Date.now() - HISTORY_DAYS * 86400e3).toISOString())
+    }
     const [rows, mine] = await Promise.all([
-      q<any[]>(sb.from('competitions').select('id,name,status,start_at,max_players,format,phase,organizer_id,prize,image_url,registrations(count)').eq('registrations.status', 'registered').in('status', GROUPS[tab]).order('start_at', { ascending: tab === 'avenir' }).limit(80)),
+      q<any[]>(compsQ.order('start_at', { ascending: tab === 'avenir' }).limit(80)),
       q<any[]>(sb.from('registrations').select('competition_id').eq('user_id', me.id).in('status', ['registered', 'waitlist', 'eliminated', 'done'])),
     ])
     const names = await namesOf(rows.map((r) => r.organizer_id))
@@ -51,6 +56,7 @@ export function Comps() {
           <button key={k} className={tab === k ? 'on' : ''} onClick={() => { setTab(k); setDay(-1) }}>{l}</button>
         ))}
       </div>
+      {tab === 'termine' && <div className="small muted" style={{ marginBottom: 10 }}>Une compétition terminée ou annulée reste visible ici {HISTORY_DAYS} jours.</div>}
       {showDays && (
         <div className="dstrip">
           <button type="button" className={'dcard' + (day < 0 ? ' on' : '') + ((data || []).length ? ' has' : '')} onClick={() => setDay(-1)}><small>Tous</small><b>{(data || []).length}</b><i /></button>
