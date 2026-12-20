@@ -170,7 +170,7 @@ export function PublicProfile({ id }: { id: string }) {
   const { data, loading, reload } = useLoad(async () => {
     const p = await q<any>(sb.from('profiles').select('id,username,avatar_url,bio,country,created_at').eq('id', id).single())
     const [ident, st, rp, fr, bl] = await Promise.all([
-      sb.from('player_identity').select('arena_id,efootball_name').eq('user_id', id).maybeSingle(),
+      sb.from('player_identity').select('arena_id').eq('user_id', id).maybeSingle(),
       rpc('player_stats', { _uid: id }).catch(() => null),
       rpc('reputation_of', { _uid: id }).catch(() => 0),
       rpc('list_friends').catch(() => []),
@@ -237,7 +237,7 @@ export function PublicProfile({ id }: { id: string }) {
 const FAQ: [string, string][] = [
   ["Arena est-il payant ?", "Non. Les compétitions Arena sont gratuites et il n'y a aucun argent réel en jeu. Les lots éventuels sont offerts par les organisateurs."],
   ["Comment m'inscrire à une compétition ?", "Va dans Compétitions, ouvre une compétition et touche « S'inscrire ». Tu ne peux être inscrit qu'à une seule compétition à la fois."],
-  ["C'est quoi mon identifiant Arena ?", "Un code AG-XXXXX attribué automatiquement. Tes adversaires et les organisateurs le voient pour te retrouver. Tu n'as pas besoin de donner ton ID eFootball."],
+  ["C'est quoi mon identifiant Arena ?", "Un code AG-XXXXX attribué automatiquement. Tes adversaires et les organisateurs le voient pour te retrouver et t'ajouter dans eFootball."],
   ["Que se passe-t-il si mon adversaire ne vient pas ?", "Après le délai prévu, le match est donné par forfait. Si tu es absent toi-même trop souvent, tes inscriptions peuvent être suspendues."],
   ["Comment envoyer mon résultat ?", "Après le match, ouvre-le dans l'app et saisis le score. Si vous n'êtes pas d'accord, ouvre un litige : l'organisateur tranche."],
   ["J'ai été déconnecté pendant un match.", "Signale la déconnexion dans la salle du match et reviens dans les 5 minutes. Au-delà, le match peut être perdu."],
@@ -287,7 +287,7 @@ const LEGAL: Record<string, [string, [string, string][]]> = {
     ['8. Modification', "Ces conditions peuvent évoluer. Les changements importants te sont annoncés dans l'application."],
   ]],
   privacy: ['Politique de confidentialité', [
-    ['Données collectées', "Pseudo, email, date de naissance, pays, numéro de téléphone (facultatif), ville et région (facultatives), pseudo eFootball (facultatif), photo (facultative), résultats de matchs, messages et signalements."],
+    ['Données collectées', "Pseudo, email, date de naissance, pays, numéro de téléphone (facultatif), ville et région (facultatives), photo (facultative), résultats de matchs, messages et signalements."],
     ['Pourquoi', "Faire fonctionner ton compte, organiser les compétitions, protéger les mineurs (la date de naissance sert à vérifier l'âge minimum et à adapter les règles de messagerie), assurer la sécurité et la modération."],
     ['Ce que les autres voient', "Ton pseudo, ta photo, ton pays, ta bio, tes statistiques et ton identifiant Arena (AG-XXXXX) selon le contexte. Ton email, ta date de naissance et ton numéro ne sont jamais visibles par les autres joueurs."],
     ['Mineurs', "Les moins de 18 ans ne peuvent pas recevoir de messages d'adultes qu'ils ne connaissent pas, et ne reçoivent pas de notification entre 23 h et 6 h."],
