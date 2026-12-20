@@ -92,6 +92,7 @@ export function Me() {
 
       <div className="menu" style={{ marginTop: 16 }}>
         <button onClick={() => nav.go('mymatches')}>Mes matchs <span>›</span></button>
+        <button onClick={() => nav.go('teams')}>Mes équipes <span>›</span></button>
         <button onClick={() => nav.go('notifs')}>Notifications <span>›</span></button>
         <button onClick={() => nav.go('organizer')}>{isOrg ? 'Espace organisateur' : 'Devenir organisateur'} <span>›</span></button>
         <button onClick={() => nav.go('settings')}>Paramètres <span>›</span></button>
