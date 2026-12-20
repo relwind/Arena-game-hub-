@@ -13,8 +13,7 @@ const LEVEL_COLOR: Record<string, string | undefined> = {
 }
 
 export function Me() {
-  const { me, nav, refreshMe, toast } = useApp()
-  const [efb, setEfb] = useState<string | null>(null)
+  const { me, nav } = useApp()
   const [size, setSize] = useState(() => { try { return localStorage.getItem('arena_scale') || 'g' } catch { return 'g' } })
   const { data, loading } = useLoad(async () => {
     const [st, rep, org, titles] = await Promise.all([
@@ -28,13 +27,6 @@ export function Me() {
   const isOrg = me.roles.includes('organizer')
   const st = data?.st
 
-  const saveEfb = async () => {
-    try {
-      await q(sb.from('player_identity').update({ efootball_name: (efb || '').trim() || null }).eq('user_id', me.id))
-      await refreshMe(); setEfb(null); toast('Nom eFootball enregistré')
-    } catch (e: any) { toast(errMsg(e)) }
-  }
-
   return (
     <section className="screen">
       <div className="row" style={{ marginBottom: 16 }}>
@@ -46,17 +38,6 @@ export function Me() {
         <div className="small muted">Ton identifiant Arena</div>
         <div className="arena-id" style={{ fontSize: 22 }}>{me.ident?.arena_id}</div>
         <div className="small muted" style={{ marginTop: 4 }}>Tes adversaires le voient pour t'ajouter dans eFootball.</div>
-        {efb === null ? (
-          <div className="row" style={{ marginTop: 8 }}>
-            <div className="small grow">Nom eFootball : {me.ident?.efootball_name || 'non renseigné'}</div>
-            <button className="badge b-ok" style={{ border: 0 }} onClick={() => setEfb(me.ident?.efootball_name || '')}>Modifier</button>
-          </div>
-        ) : (
-          <div className="row" style={{ marginTop: 8 }}>
-            <input className="in" value={efb} maxLength={40} onChange={(e) => setEfb(e.target.value)} />
-            <button className="btn" style={{ width: 'auto' }} onClick={saveEfb}>OK</button>
-          </div>
-        )}
       </div>
 
       {loading && !data ? <Spin /> : (
