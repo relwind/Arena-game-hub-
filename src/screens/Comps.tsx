@@ -5,6 +5,7 @@ import { useApp, useLoad, q, rpc, fmt, hhmm, STATUS, FORMATS, PRESETS, Top, Spin
 
 const GROUPS: Record<string, string[]> = { avenir: ['open', 'closed'], encours: ['ongoing'], termine: ['finished', 'cancelled'] }
 const HISTORY_DAYS = 15
+const TEAM_SIZE: Record<string, number> = { '2v2': 2, squad: 4 }
 
 const DAYS = Array.from({ length: 14 }, (_, i) => i)
 const dayKey = (d: Date) => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()
@@ -226,7 +227,14 @@ export function CompDetail({ id }: { id: string }) {
       q<any[]>(sb.from('competition_staff').select('user_id,status').eq('competition_id', id).eq('user_id', me.id)),
     ])
     const names = await namesOf([c.organizer_id, c.champion_id, ...regs.map((r) => r.user_id), ...ms.map((m) => m.player_a), ...ms.map((m) => m.player_b)])
-    return { c, regs, ms, names, staff: staff.some((s) => s.status === 'active') }
+    let myTeam: any = null
+    if (c.mode !== '1v1') {
+      const teamsRows = await q<any[]>(sb.from('teams').select('id,name,status,captain_id').eq('competition_id', id).neq('status', 'disbanded'))
+      const teamIds = teamsRows.map((t) => t.id)
+      const mems = teamIds.length ? await q<any[]>(sb.from('team_members').select('team_id,status').eq('user_id', me.id).in('team_id', teamIds)) : []
+      myTeam = teamsRows.find((t) => mems.some((m) => m.team_id === t.id && ['invited', 'active'].includes(m.status))) || null
+    }
+    return { c, regs, ms, names, staff: staff.some((s) => s.status === 'active'), myTeam }
   }, [id], 12000)
 
   if (loading && !data) return <section className="screen"><Top title="Compétition" /><Spin /></section>
@@ -254,6 +262,7 @@ export function CompDetail({ id }: { id: string }) {
   const oppOf = (m: any) => names[m.player_a === me.id ? m.player_b : m.player_a] || 'adversaire à venir'
   const roundLabel = (m: any) => (m.phase === 'groups' ? 'Poules' : m.phase === 'rr' ? 'Championnat' : ROUND_NAMES(rounds, m.round_index))
   const poulesFellBack = c.format === 'poules' && c.phase === 'rr'
+  const isTeamMode = c.mode !== '1v1'
 
   return (
     <section className="screen">
@@ -283,6 +292,11 @@ export function CompDetail({ id }: { id: string }) {
       {poulesFellBack && (
         <div className="card small mt" style={{ borderColor: 'var(--gold)' }}>
           Moins de 12 inscrits au tirage : cette compétition se joue en <b>championnat</b> (tout le monde contre tout le monde), pas en poules.
+        </div>
+      )}
+      {isTeamMode && c.status === 'open' && (
+        <div className="card small mt" style={{ borderColor: 'var(--gold)' }}>
+          Compétition en équipe ({c.mode}) : les joueurs s'inscrivent en créant ou en rejoignant une équipe de {TEAM_SIZE[c.mode] || '?'}. Rien ne compte comme inscrit tant que l'équipe n'est pas complète.
         </div>
       )}
       <button className="card small mt" style={{ textAlign: 'center', width: '100%' }} onClick={() => nav.go('orgpage', { id: c.organizer_id })}>Organisateur : <b>{names[c.organizer_id] || 'Organisateur'}</b> · voir sa page</button>
@@ -325,6 +339,7 @@ export function CompDetail({ id }: { id: string }) {
             </>
           )}
           <div className="row small"><span className="muted grow">Type</span><b>{actualFormat(c)}</b></div>
+          {isTeamMode && <div className="row small"><span className="muted grow">Format d'équipe</span><b>{c.mode}</b></div>}
           <div className="row small"><span className="muted grow">Réglages des matchs</span><b>{PRESETS[c.match_preset]}</b></div>
           {c.mandatory_live && <div className="small muted">Live obligatoire pour les demi-finales et la finale.</div>}
           <h3>Récompense</h3>
@@ -361,14 +376,19 @@ export function CompDetail({ id }: { id: string }) {
         {mine && ['open', 'closed'].includes(c.status) && checkinOpen && !mine.checked_in_at && mine.status === 'registered' && (
           <button className="btn gold" disabled={busy} onClick={() => act(() => rpc('check_in', { _comp: id }), 'Présence confirmée')}>Confirmer ma présence</button>
         )}
-        {c.status === 'open' && !mine && c.organizer_id !== me.id && !data.staff && (
+        {!isTeamMode && c.status === 'open' && !mine && c.organizer_id !== me.id && !data.staff && (
           <button className="btn" disabled={busy} onClick={() => act(async () => {
             const r = await rpc('register_competition', { _comp: id })
             toast(r === 'waitlist' ? "Tu es sur la liste d'attente" : 'Inscription enregistrée')
           })}>S'inscrire</button>
         )}
-        {mine && ['open', 'closed'].includes(c.status) && (
+        {!isTeamMode && mine && ['open', 'closed'].includes(c.status) && (
           <button className="btn ghost" style={{ background: 'var(--bg)' }} disabled={busy} onClick={() => act(() => rpc('withdraw_competition', { _comp: id }), 'Retrait enregistré')}>Inscrit ✓ · Se désinscrire</button>
+        )}
+        {isTeamMode && c.status === 'open' && c.organizer_id !== me.id && !data.staff && (
+          data.myTeam
+            ? <button className="btn ghost" style={{ background: 'var(--bg)' }} onClick={() => nav.go('teammanage', { id: data.myTeam.id })}>{data.myTeam.name} · {data.myTeam.status === 'complete' ? 'Inscrite ✓' : 'En formation'}</button>
+            : <button className="btn" onClick={() => nav.go('teamcreate', { comp: id })}>Créer mon équipe</button>
         )}
         {!!ms.length && tab !== 'bracket' && <button className="btn ghost" style={{ background: 'var(--bg)' }} onClick={() => setTab('bracket')}>Voir le tirage et l'avancement</button>}
       </div>
@@ -396,11 +416,17 @@ export function CompCreate() {
   const { nav, toast, me } = useApp()
   const tomorrow = new Date(Date.now() + 86400e3)
   const [tpl, setTpl] = useState('free')
-  const [f, setF] = useState<any>({ name: '', rules: '', date: toLocalDate(tomorrow), time: '20:00', close: '', end: '', max: 16, gap: 45, format: 'elim', preset: 's', live: true, prize: '', img: '' })
+  const [f, setF] = useState<any>({ name: '', rules: '', date: toLocalDate(tomorrow), time: '20:00', close: '', end: '', max: 16, gap: 45, format: 'elim', preset: 's', live: true, prize: '', img: '', game: 'efb', mode: '1v1' })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const { data: gamesList } = useLoad(() => q<any[]>(sb.from('games').select('id,name,modes').eq('active', true).order('sort_order')), [])
   const set = (k: string) => (e: any) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value })
   const pick = (k: string, p: any) => { setTpl(k); setF({ ...f, ...p }) }
+  const pickGame = (gid: string) => {
+    const g = gamesList?.find((x: any) => x.id === gid)
+    setF({ ...f, game: gid, mode: g?.modes?.[0] || '1v1' })
+  }
+  const curGame = gamesList?.find((g: any) => g.id === f.game)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr('')
@@ -426,7 +452,7 @@ export function CompCreate() {
     setBusy(true)
     try {
       const row = await q<any>(sb.from('competitions').insert({
-        game_id: 'efb', organizer_id: me.id, name: f.name.trim(), rules: f.rules.trim() || null, start_at: start.toISOString(), end_at: end,
+        game_id: f.game, mode: f.mode, organizer_id: me.id, name: f.name.trim(), rules: f.rules.trim() || null, start_at: start.toISOString(), end_at: end,
         registration_close_at: close, max_players: n, round_gap_minutes: gap, format: f.format, match_preset: f.preset, mandatory_live: f.live, prize: f.prize.trim() || null, image_url: f.img || null,
       }).select('id').single())
       toast('Compétition publiée')
@@ -444,7 +470,14 @@ export function CompCreate() {
           <div className="seg wrap" style={{ marginTop: 6 }}>{Object.entries(FORMATS).map(([k, l]) => <button type="button" key={k} className={f.format === k ? 'on' : ''} onClick={() => setF({ ...f, format: k })}>{l}</button>)}</div>
           <div className="small muted" style={{ marginTop: 6 }}>{FORMAT_HINT[f.format]}</div></div>
         <label className="f">Nom<input className="in" value={f.name} onChange={set('name')} maxLength={80} placeholder="Ex : Coupe de Ouaga eFootball" /></label>
-        <label className="f">Jeu<select className="in" disabled><option>eFootball</option></select></label>
+        <div className="f"><span className="small muted">Jeu</span>
+          <div className="seg wrap" style={{ marginTop: 6 }}>{(gamesList || []).map((g: any) => <button type="button" key={g.id} className={f.game === g.id ? 'on' : ''} onClick={() => pickGame(g.id)}>{g.name}</button>)}</div></div>
+        {curGame && curGame.modes.length > 1 && (
+          <div className="f"><span className="small muted">Format</span>
+            <div className="seg wrap" style={{ marginTop: 6 }}>{curGame.modes.map((m: string) => <button type="button" key={m} className={f.mode === m ? 'on' : ''} onClick={() => setF({ ...f, mode: m })}>{m}</button>)}</div>
+            {f.mode !== '1v1' && <div className="small muted" style={{ marginTop: 6 }}>Les joueurs s'inscrivent en équipe de {TEAM_SIZE[f.mode] || '?'} : un capitaine crée l'équipe et invite ses coéquipiers depuis la fiche de la compétition. L'équipe ne compte comme inscrite que lorsqu'elle est complète.</div>}
+          </div>
+        )}
         <div className="row" style={{ alignItems: 'flex-end' }}>
           <label className="f grow">Date de début<input className="in" type="date" value={f.date} onChange={set('date')} /></label>
           <label className="f grow">Heure de début<select className="in" value={f.time} onChange={set('time')}>{timeOptions().map((t) => <option key={t}>{t}</option>)}</select></label>
