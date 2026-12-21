@@ -32,8 +32,12 @@ export function MatchRoom({ id }: { id: string }) {
   }, [])
 
   const toggleBubble = async () => {
+    // Le jeu réel de la compétition (sinon eFootball par défaut, comme avant) : voir la
+    // colonne games.android_package, résolue dans useLoad ci-dessous.
+    const gamePackage = (data as any)?.game?.android_package || 'jp.konami.pesam'
+    const gameLabel = (data as any)?.game?.name || 'eFootball'
     if (bubbleShown) { await stopArenaBubble(); setBubbleShown(false); setBubbleLive(false); return }
-    if (!(await efootballInstalled())) return setErr("eFootball n'est pas installé sur cet appareil — installe-le d'abord pour utiliser la bulle.")
+    if (!(await efootballInstalled(gamePackage))) return setErr(`${gameLabel} n'est pas installé sur cet appareil — installe-le d'abord pour utiliser la bulle.`)
     try {
       const { data: s } = await sb.auth.getSession()
       const token = s.session?.access_token
@@ -46,13 +50,15 @@ export function MatchRoom({ id }: { id: string }) {
         accessToken: token,
         userId: me.id,
         displayName: me.profile?.username || 'Joueur',
+        gamePackage,
+        gameLabel,
       })
       setBubbleShown(true)
     } catch (e: any) {
       if (e.message === 'not_native') setErr("La bulle flottante n'est disponible que dans l'application Android.")
       else if (e.message === 'overlay_denied') setErr("Autorisation « Affichage par-dessus les autres apps » refusée : la bulle ne peut pas s'ouvrir.")
       else if (e.message === 'projection_denied') setErr("Autorisation de capture d'écran refusée : le live ne pourra pas démarrer.")
-      else if (e.message === 'efootball_not_installed') setErr("eFootball n'est pas installé sur ce téléphone : installe-le avant d'ouvrir la bulle.")
+      else if (e.message === 'efootball_not_installed') setErr(`${gameLabel} n'est pas installé sur ce téléphone : installe-le avant d'ouvrir la bulle.`)
       else setErr(errMsg(e))
     }
   }
@@ -60,7 +66,7 @@ export function MatchRoom({ id }: { id: string }) {
   const { data, loading, reload } = useLoad(async () => {
     const m = await q<any>(sb.from('matches').select('*').eq('id', id).single())
     const [comp, results, msgs, room, disp, ident, teamMems] = await Promise.all([
-      q<any>(sb.from('competitions').select('id,name,match_preset,organizer_id,status').eq('id', m.competition_id).single()),
+      q<any>(sb.from('competitions').select('id,name,match_preset,organizer_id,status,game_id').eq('id', m.competition_id).single()),
       q<any[]>(sb.from('match_results').select('user_id,score_a,score_b,proof_url').eq('match_id', id)),
       q<any[]>(sb.from('match_messages').select('id,user_id,kind,body,created_at').eq('match_id', id).order('created_at').limit(200)),
       q<any>(sb.from('match_room').select('room_code').eq('match_id', id).maybeSingle()),
@@ -70,16 +76,22 @@ export function MatchRoom({ id }: { id: string }) {
         ? q<any[]>(sb.from('team_members').select('team_id').in('team_id', [m.team_a, m.team_b].filter(Boolean)).eq('user_id', me.id).eq('status', 'active'))
         : Promise.resolve([] as any[]),
     ])
+    // Package/libellé Android du jeu réellement joué par cette compétition, pour que la bulle
+    // flottante (et ses textes) ne soient plus câblés en dur sur eFootball — voir overlay.ts.
+    const game = comp.game_id
+      ? await q<any>(sb.from('games').select('android_package,name').eq('id', comp.game_id).single())
+      : null
     const names = await namesOf([m.player_a, m.player_b, ...msgs.map((x) => x.user_id)])
     const staff = await q<any[]>(sb.from('competition_staff').select('status').eq('competition_id', m.competition_id).eq('user_id', me.id))
-    return { m, comp, results, msgs, room, disp, ident, names, teamMems, isStaff: comp.organizer_id === me.id || staff.some((s) => s.status === 'active') || me.roles.includes('admin') }
+    return { m, comp, results, msgs, room, disp, ident, names, teamMems, game, isStaff: comp.organizer_id === me.id || staff.some((s) => s.status === 'active') || me.roles.includes('admin') }
   }, [id], 4000)
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ block: 'end' }) }, [data?.msgs.length])
 
   if (loading && !data) return <section className="screen"><Top title="Match" /><Spin /></section>
   if (!data) return <section className="screen"><Top title="Match" /><div className="card">Match introuvable.</div></section>
-  const { m, comp, results, msgs, room, disp, ident, names, isStaff, teamMems } = data as any
+  const { m, comp, results, msgs, room, disp, ident, names, isStaff, teamMems, game } = data as any
+  const gameLabel = game?.name || 'eFootball'
   // En 2v2, player_a/player_b restent les identifiants du capitaine (voir generate_draw) : les
   // actions de match (prêt, forfait, score, litige, signalement d'absence) ne doivent être
   // déclenchées qu'une fois par équipe, donc réservées au capitaine (isCaptainSide). L'accès à
@@ -263,8 +275,8 @@ export function MatchRoom({ id }: { id: string }) {
                   <b>{bubbleLive ? '🔴 Live en cours' : 'Bulle flottante'}</b>
                   <div className="muted">
                     {bubbleShown
-                      ? "La bulle est active par-dessus tes autres applis : elle t'indique qui crée la salle, affiche le code dès qu'il arrive, et te propose d'ouvrir eFootball directement."
-                      : "Ouvre la bulle avant d'aller sur eFootball : elle gère l'échange du code de salle avec ton adversaire, puis reste là pour le live, la capture d'écran et la discussion."}
+                      ? `La bulle est active par-dessus tes autres applis : elle t'indique qui crée la salle, affiche le code dès qu'il arrive, et te propose d'ouvrir ${gameLabel} directement.`
+                      : `Ouvre la bulle avant d'aller sur ${gameLabel} : elle gère l'échange du code de salle avec ton adversaire, puis reste là pour le live, la capture d'écran et la discussion.`}
                   </div>
                   <button className="btn" style={bubbleShown ? { background: 'var(--line)' } : undefined} disabled={busy} onClick={toggleBubble}>
                     {bubbleShown ? 'Fermer la bulle' : 'Ouvrir la bulle flottante'}
@@ -291,10 +303,10 @@ export function MatchRoom({ id }: { id: string }) {
                       </div>
                     )
                   })()}
-                  {room?.room_code && <div className="card small" style={{ borderColor: 'var(--gold)' }}>Code de la salle eFootball : <b className="arena-id">{room.room_code}</b></div>}
+                  {room?.room_code && <div className="card small" style={{ borderColor: 'var(--gold)' }}>Code de la salle {gameLabel} : <b className="arena-id">{room.room_code}</b></div>}
                   {m.host_id === me.id && !room?.room_code && (
                     <div className="row">
-                      <input className="in" placeholder="Code de ta salle eFootball" value={code} onChange={(e) => setCode(e.target.value)} />
+                      <input className="in" placeholder={`Code de ta salle ${gameLabel}`} value={code} onChange={(e) => setCode(e.target.value)} />
                       <button className="btn" style={{ width: 'auto' }} disabled={busy || !code.trim()} onClick={() => act(async () => { await rpc('post_room_code', { _match: id, _code: code }); setCode('') }, 'Code envoyé')}>Envoyer</button>
                     </div>
                   )}
@@ -375,7 +387,7 @@ export function MatchRoom({ id }: { id: string }) {
         <div className="card mt">
           <b>Messages</b>
           <div className="stack" style={{ margin: '10px 0', maxHeight: 260, overflowY: 'auto' }}>
-            {!msgs.length && <div className="small muted">Échangez ici votre code eFootball et vos messages.</div>}
+            {!msgs.length && <div className="small muted">Échangez ici votre code {gameLabel} et vos messages.</div>}
             {msgs.map((x: any) => (
               <div key={x.id} className={'bubble' + (x.user_id === me.id ? ' me' : '') + (x.kind === 'code' ? ' code' : '')} style={x.kind === 'staff_alert' ? { borderColor: 'var(--gold)' } : undefined}>
                 <small>{x.user_id === me.id ? 'Toi' : names[x.user_id]}{x.kind === 'code' ? ' · code de salle' : ''}{x.kind === 'staff_alert' ? ' · signalement à l\'organisateur' : ''}</small>{x.body}
