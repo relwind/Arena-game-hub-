@@ -45,9 +45,9 @@ import java.util.Date
 
 /**
  * Service qui fait vivre la bulle flottante Arena par-dessus les autres applications
- * (notamment eFootball) : démarrage/arrêt du live (diffusion vidéo réelle vers LiveKit
- * Cloud, avec son du jeu en option), et une petite fenêtre de discussion. Tourne en
- * foreground service pour ne pas être tué par le système pendant que le joueur joue.
+ * (le jeu de la compétition, eFootball par défaut) : démarrage/arrêt du live (diffusion vidéo
+ * réelle vers LiveKit Cloud, avec son du jeu en option), et une petite fenêtre de discussion.
+ * Tourne en foreground service pour ne pas être tué par le système pendant que le joueur joue.
  *
  * NB : un seul jeton de MediaProjection ne peut démarrer qu'une seule capture d'écran
  * (depuis Android 14). C'est LiveKit (dans connectLiveKit) qui la démarre pour publier
@@ -93,13 +93,17 @@ class OverlayService : Service() {
     private var matchId: String = ""
     private var roomId: String = ""
     private var mode: String = "match" // "match" (compétition) ou "room" (match amical)
-    private var roomOpened = false // vrai une fois qu'on a déjà ouvert eFootball depuis la bulle (mode "room")
+    private var roomOpened = false // vrai une fois qu'on a déjà ouvert le jeu depuis la bulle (mode "room")
     private var supabaseUrl: String = ""
     private var supabaseKey: String = ""
     private var accessToken: String = ""
     private var userId: String = ""
     private var displayName: String = "Joueur"
     private var audioAllowed: Boolean = false // micro autorisé par le joueur : on tente aussi le son du jeu en live
+    // Jeu réellement associé à cette bulle (eFootball par défaut : salles amicales, et
+    // rétrocompatibilité si le JS n'envoie rien) — voir ArenaOverlayPlugin.showBubble.
+    private var gamePackage: String = "jp.konami.pesam"
+    private var gameLabel: String = "eFootball"
 
     private var mediaProjection: MediaProjection? = null
 
@@ -139,6 +143,8 @@ class OverlayService : Service() {
                 userId = intent?.getStringExtra("userId") ?: userId
                 displayName = intent?.getStringExtra("displayName") ?: displayName
                 audioAllowed = intent?.getBooleanExtra("audioAllowed", audioAllowed) ?: audioAllowed
+                gamePackage = intent?.getStringExtra("gamePackage") ?: gamePackage
+                gameLabel = intent?.getStringExtra("gameLabel") ?: gameLabel
                 startForegroundNotif()
                 if (!isRunning) {
                     wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -441,7 +447,7 @@ class OverlayService : Service() {
 
         view.findViewById<View>(R.id.arenaStatusClose).setOnClickListener { removeView(statusView); statusView = null }
 
-        // « Ouvrir eFootball » : ouvre TOUJOURS le jeu pour celui qui clique, sans aucun autre effet.
+        // « Ouvrir le jeu » : ouvre TOUJOURS le jeu pour celui qui clique, sans aucun autre effet.
         // Chez l'hôte, ça lui sert juste à aller créer la salle. Chez l'adversaire, ce bouton n'est
         // affiché que dès que le code de la salle est arrivé (voir renderStatus) : plus besoin d'une
         // action séparée de l'hôte pour « faire venir » l'adversaire, envoyer le code suffit.
@@ -454,7 +460,7 @@ class OverlayService : Service() {
                 }
             }
             if (mode == "room") roomOpened = true
-            openEfootball()
+            openGame()
             removeView(statusView); statusView = null
         }
         view.findViewById<View>(R.id.arenaStatusPrimary).setOnClickListener {
@@ -512,7 +518,7 @@ class OverlayService : Service() {
             if (isHost) {
                 title.text = "Tu es l'hôte"
                 body.text = (if (roomCode != null) "Code envoyé : $roomCode\n\n" else "") +
-                    "Ouvre eFootball pour créer la salle, puis envoie le code ci-dessous : ton coéquipier pourra ouvrir eFootball dès qu'il l'aura reçu."
+                    "Ouvre $gameLabel pour créer la salle, puis envoie le code ci-dessous : ton coéquipier pourra ouvrir $gameLabel dès qu'il l'aura reçu."
                 openGame.visibility = View.VISIBLE
                 input.visibility = View.VISIBLE
                 primary.visibility = View.VISIBLE
@@ -524,7 +530,7 @@ class OverlayService : Service() {
                 secondary.visibility = View.VISIBLE
             } else {
                 title.text = "En attente"
-                body.text = "Ton coéquipier prépare la salle dans eFootball. Tu pourras ouvrir eFootball dès qu'il t'enverra le code."
+                body.text = "Ton coéquipier prépare la salle dans $gameLabel. Tu pourras ouvrir $gameLabel dès qu'il t'enverra le code."
             }
             return
         }
@@ -546,7 +552,7 @@ class OverlayService : Service() {
             isHost -> {
                 title.text = "Tu es l'hôte"
                 body.text = (if (roomCode != null) "Code envoyé : $roomCode\n\n" else "") +
-                    "Ouvre eFootball pour créer la salle, puis envoie le code ci-dessous : ton adversaire pourra ouvrir eFootball dès qu'il l'aura reçu.\n\nActive le live si tu veux — la capture d'écran sera obligatoire à la fin du match."
+                    "Ouvre $gameLabel pour créer la salle, puis envoie le code ci-dessous : ton adversaire pourra ouvrir $gameLabel dès qu'il l'aura reçu.\n\nActive le live si tu veux — la capture d'écran sera obligatoire à la fin du match."
                 openGame.visibility = View.VISIBLE
                 input.visibility = View.VISIBLE
                 primary.visibility = View.VISIBLE
@@ -560,23 +566,23 @@ class OverlayService : Service() {
             }
             else -> {
                 title.text = "En attente"
-                body.text = "Ton adversaire prépare la salle dans eFootball. Tu pourras ouvrir eFootball dès qu'il t'enverra le code."
+                body.text = "Ton adversaire prépare la salle dans $gameLabel. Tu pourras ouvrir $gameLabel dès qu'il t'enverra le code."
             }
         }
     }
 
-    private fun openEfootball() {
+    private fun openGame() {
         try {
             val pm = packageManager
-            val launch = pm.getLaunchIntentForPackage("jp.konami.pesam")
+            val launch = pm.getLaunchIntentForPackage(gamePackage)
             if (launch != null) {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 startActivity(launch)
             } else {
-                toast("eFootball n'est pas installé sur ce téléphone.")
+                toast("$gameLabel n'est pas installé sur ce téléphone.")
             }
         } catch (e: Exception) {
-            toast("Impossible d'ouvrir eFootball.")
+            toast("Impossible d'ouvrir $gameLabel.")
         }
     }
 
@@ -894,11 +900,11 @@ class OverlayService : Service() {
     }
 
     /** Appelé quand la tâche Arena est retirée des applications récentes (balayée pour la
-     *  fermer complètement) — à distinguer de passer simplement en arrière-plan pour jouer à
-     *  eFootball, ce qui ne retire pas la tâche et ne déclenche donc pas ceci : la bulle doit
-     *  continuer dans ce cas. Mais si la personne ferme vraiment Arena, tout doit s'arrêter
-     *  avec elle (salle, live, chat) plutôt que de laisser le service tourner indéfiniment
-     *  tout seul en arrière-plan. */
+     *  fermer complètement) — à distinguer de passer simplement en arrière-plan pour jouer au
+     *  jeu de la compétition, ce qui ne retire pas la tâche et ne déclenche donc pas ceci : la
+     *  bulle doit continuer dans ce cas. Mais si la personne ferme vraiment Arena, tout doit
+     *  s'arrêter avec elle (salle, live, chat) plutôt que de laisser le service tourner
+     *  indéfiniment tout seul en arrière-plan. */
     override fun onTaskRemoved(rootIntent: Intent?) {
         stopEverything()
         super.onTaskRemoved(rootIntent)
