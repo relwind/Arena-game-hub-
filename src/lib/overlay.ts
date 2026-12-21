@@ -1,1 +1,147 @@
-aW1wb3J0IHsgcmVnaXN0ZXJQbHVnaW4sIENhcGFjaXRvciB9IGZyb20gJ0BjYXBhY2l0b3IvY29yZScKCmludGVyZmFjZSBBcmVuYU92ZXJsYXlQbHVnaW4gewogIGhhc092ZXJsYXlQZXJtaXNzaW9uKCk6IFByb21pc2U8eyBncmFudGVkOiBib29sZWFuIH0+CiAgcmVxdWVzdE92ZXJsYXlQZXJtaXNzaW9uKCk6IFByb21pc2U8eyBncmFudGVkOiBib29sZWFuIH0+CiAgaGFzQmF0dGVyeU9wdGltaXphdGlvbkV4ZW1wdGlvbigpOiBQcm9taXNlPHsgZ3JhbnRlZDogYm9vbGVhbiB9PgogIHJlcXVlc3RCYXR0ZXJ5T3B0aW1pemF0aW9uRXhlbXB0aW9uKCk6IFByb21pc2U8eyBncmFudGVkOiBib29sZWFuIH0+CiAgcmVxdWVzdFByb2plY3Rpb25QZXJtaXNzaW9uKCk6IFByb21pc2U8eyBncmFudGVkOiBib29sZWFuIH0+CiAgaGFzTWljUGVybWlzc2lvbigpOiBQcm9taXNlPHsgZ3JhbnRlZDogYm9vbGVhbiB9PgogIHJlcXVlc3RNaWNQZXJtaXNzaW9uKCk6IFByb21pc2U8eyBncmFudGVkOiBib29sZWFuIH0+CiAgc2hvd0J1YmJsZShvcHRzOiB7CiAgICBzZXNzaW9uSWQ6IHN0cmluZwogICAgbWF0Y2hJZDogc3RyaW5nCiAgICByb29tSWQ6IHN0cmluZwogICAgbW9kZTogJ21hdGNoJyB8ICdyb29tJwogICAgc3VwYWJhc2VVcmw6IHN0cmluZwogICAgc3VwYWJhc2VLZXk6IHN0cmluZwogICAgYWNjZXNzVG9rZW46IHN0cmluZwogICAgdXNlcklkOiBzdHJpbmcKICAgIGRpc3BsYXlOYW1lOiBzdHJpbmcKICAgIGF1ZGlvQWxsb3dlZDogYm9vbGVhbgogICAgZ2FtZVBhY2thZ2U/OiBzdHJpbmcKICAgIGdhbWVMYWJlbD86IHN0cmluZwogIH0pOiBQcm9taXNlPHZvaWQ+CiAgaGlkZUJ1YmJsZSgpOiBQcm9taXNlPHZvaWQ+CiAgaXNCdWJibGVTaG93bigpOiBQcm9taXNlPHsgc2hvd246IGJvb2xlYW47IGxpdmU6IGJvb2xlYW4gfT4KICByZXRyeVN0YXJ0TGl2ZSgpOiBQcm9taXNlPHZvaWQ+CiAgYWRkTGlzdGVuZXIoZXZlbnROYW1lOiAnbGl2ZVN0YXRlQ2hhbmdlZCcsIGNiOiAoZGF0YTogeyBsaXZlOiBib29sZWFuIH0pID0+IHZvaWQpOiBhbnkKICBhZGRMaXN0ZW5lcihldmVudE5hbWU6ICdlbmRSZXF1ZXN0ZWQnLCBjYjogKGRhdGE6IHsgbWF0Y2hJZDogc3RyaW5nOyByb29tSWQ6IHN0cmluZzsgbW9kZTogJ21hdGNoJyB8ICdyb29tJyB9KSA9PiB2b2lkKTogYW55CiAgYWRkTGlzdGVuZXIoZXZlbnROYW1lOiAnbGl2ZVByb2plY3Rpb25OZWVkZWQnLCBjYjogKGRhdGE6IHsgbWF0Y2hJZDogc3RyaW5nOyByb29tSWQ6IHN0cmluZzsgbW9kZTogJ21hdGNoJyB8ICdyb29tJyB9KSA9PiB2b2lkKTogYW55Cn0KCmNvbnN0IEFyZW5hT3ZlcmxheSA9IHJlZ2lzdGVyUGx1Z2luPEFyZW5hT3ZlcmxheVBsdWdpbj4oJ0FyZW5hT3ZlcmxheScpCgpleHBvcnQgZnVuY3Rpb24gb3ZlcmxheUF2YWlsYWJsZSgpIHsKICByZXR1cm4gQ2FwYWNpdG9yLmlzTmF0aXZlUGxhdGZvcm0oKQp9CgovKioKICogRGVtYW5kZSBzZXVsZW1lbnQgbGVzIHBlcm1pc3Npb25zIG7DqWNlc3NhaXJlcyBwb3VyIE9VVlJJUiBsYSBidWxsZSAoYWZmaWNoYWdlIHBhci1kZXNzdXMKICogbGVzIGF1dHJlcyBhcHBzKSwgcHVpcyBsYSBsYW5jZSBwb3VyIHVuIG1hdGNoIGRvbm7DqS4gTGEgY2FwdHVyZSBkJ8OpY3JhbiBuJ2VzdCBQQVMgZGVtYW5kw6llCiAqIGljaSA6IGxlIGpvdWV1ciBkb2l0IHBvdXZvaXIgw6ljaGFuZ2VyIGxlIGNvZGUgZGUgc2FsbGUgZXQgZGlzY3V0ZXIgbcOqbWUgcydpbCBuJ2EgcGFzCiAqIGwnaW50ZW50aW9uIGRlIGxhbmNlciBsZSBsaXZlIHBvdXIgY2V0dGUgcGFydGllLCBvdSBzJ2lsIHJlZnVzZS9pZ25vcmUgY2UgZGlhbG9ndWUgc3lzdMOobWUuCiAqIEVsbGUgbidlc3QgZGVtYW5kw6llIHF1J2F1IG1vbWVudCBvw7kgbGUgam91ZXVyIHRhcGUgwqsgRMOpbWFycmVyIGxlIGxpdmUgwrsgZGFucyBsYSBidWxsZSwgw6AgbGEKICogdm9sw6llICh2b2lyIG9uQXJlbmFMaXZlUHJvamVjdGlvbk5lZWRlZCAvIHJldHJ5QXJlbmFMaXZlQWZ0ZXJQcm9qZWN0aW9uUHJvbXB0IGNpLWRlc3NvdXMpLgogKiBEb2l0IMOqdHJlIGFwcGVsw6kgcGVuZGFudCBxdWUgbCdhcHBsaSBBcmVuYSBlc3QgYXUgcHJlbWllciBwbGFuLgogKgogKiBgZ2FtZVBhY2thZ2VgL2BnYW1lTGFiZWxgIHNvbnQgZmFjdWx0YXRpZnMgOiBzYW5zIGV1eCAoc2FsbGUgYW1pY2FsZSksIGxlIG5hdGlmIGdhcmRlCiAqIGVGb290YmFsbCBwYXIgZMOpZmF1dC4gRW4gY29tcMOpdGl0aW9uLCBNYXRjaC50c3ggbGVzIHJlbnNlaWduZSBkJ2FwcsOocyBsZSBqZXUgcsOpZWVsCiAqIGRlIGxhIGNvbXDDqXRpdGlvbiAodGFibGUgYGdhbWVzYCwgY29sb25uZSBgYW5kcm9pZF9wYWNrYWdlYCkuCiAqLwpleHBvcnQgYXN5bmMgZnVuY3Rpb24gc3RhcnRBcmVuYUJ1YmJsZShhcmdzOiB7CiAgbWF0Y2hJZD86IHN0cmluZwogIHJvb21JZD86IHN0cmluZwogIG1vZGU6ICdtYXRjaCcgfCAncm9vbScKICBzdXBhYmFzZVVybDogc3RyaW5nCiAgc3VwYWJhc2VLZXk6IHN0cmluZwogIGFjY2Vzc1Rva2VuOiBzdHJpbmcKICB1c2VySWQ6IHN0cmluZwogIGRpc3BsYXlOYW1lOiBzdHJpbmcKICBnYW1lUGFja2FnZT86IHN0cmluZwogIGdhbWVMYWJlbD86IHN0cmluZwp9KSB7CiAgaWYgKCFvdmVybGF5QXZhaWxhYmxlKCkpIHRocm93IG5ldyBFcnJvcignbm90X25hdGl2ZScpCiAgbGV0IHBlcm0gPSBhd2FpdCBBcmVuYU92ZXJsYXkuaGFzT3ZlcmxheVBlcm1pc3Npb24oKQogIGlmICghcGVybS5ncmFudGVkKSBwZXJtID0gYXdhaXQgQXJlbmFPdmVybGF5LnJlcXVlc3RPdmVybGF5UGVybWlzc2lvbigpCiAgaWYgKCFwZXJtLmdyYW50ZWQpIHRocm93IG5ldyBFcnJvcignb3ZlcmxheV9kZW5pZWQnKQogIC8vIEV4ZW1wdGlvbiBkJ29wdGltaXNhdGlvbiBkZSBiYXR0ZXJpZSA6IGZhY3VsdGF0aXZlLCBuZSBibG9xdWUgamFtYWlzIGxhIGJ1bGxlIHNpIGxlCiAgLy8gam91ZXVyIHJlZnVzZS4gU3VyIGJlYXVjb3VwIGRlIHTDqWzDqXBob25lcyAoSHVhd2VpL0VNVUkgZW4gdMOqdGUsIG1haXMgYXVzc2kgWGlhb21pLAogIC8vIE9wcG/igKYpLCBsZSBzeXN0w6htZSB0dWUgc2lub24gbGUgc2VydmljZSBkZSBsYSBidWxsZSBkw6hzIHF1J0FyZW5hIHBhc3NlIGVuIGFycmnDqHJlLXBsYW4sCiAgLy8gY2UgcXVpIGNvdXBhaXQgbGEgYnVsbGUgZW4gcGxlaW4gbWF0Y2ggc2FucyBxdWUgbGUgam91ZXVyIGNvbXByZW5uZSBwb3VycXVvaS4KICB0cnkgeyBhd2FpdCBBcmVuYU92ZXJsYXkucmVxdWVzdEJhdHRlcnlPcHRpbWl6YXRpb25FeGVtcHRpb24oKSB9IGNhdGNoIHsgLyogcGFzIGdyYXZlICovIH0KICAvLyBTb24gZHUgamV1IGVuIGxpdmUgOiBmYWN1bHRhdGlmLCBvbiBuZSBibG9xdWUgamFtYWlzIGxhIGJ1bGxlIHNpIGxlIGpvdWV1ciByZWZ1c2UKICAvLyBvdSBzaSBsZSBtaWNybyBuJ2VzdCBwYXMgZGlzcG9uaWJsZSDigJQgbGUgbGl2ZSBjb250aW51ZSBzaW1wbGVtZW50IHNhbnMgbGUgc29uLgogIGxldCBhdWRpb0FsbG93ZWQgPSBmYWxzZQogIHRyeSB7CiAgICBjb25zdCBtaWMgPSBhd2FpdCBBcmVuYU92ZXJsYXkucmVxdWVzdE1pY1Blcm1pc3Npb24oKQogICAgYXVkaW9BbGxvd2VkID0gISFtaWMuZ3JhbnRlZAogIH0gY2F0Y2ggeyAvKiBwYXMgZ3JhdmUgOiBsaXZlIHZpZMOpbyBzZXVsZSwgc2kgamFtYWlzIGFjdGl2w6kgKi8gfQogIGF3YWl0IEFyZW5hT3ZlcmxheS5zaG93QnViYmxlKHsgc2Vzc2lvbklkOiAnJywgbWF0Y2hJZDogJycsIHJvb21JZDogJycsIGF1ZGlvQWxsb3dlZCwgLi4uYXJncyB9KQp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gc3RvcEFyZW5hQnViYmxlKCkgewogIGlmICghb3ZlcmxheUF2YWlsYWJsZSgpKSByZXR1cm4KICBhd2FpdCBBcmVuYU92ZXJsYXkuaGlkZUJ1YmJsZSgpCn0KCmV4cG9ydCBhc3luYyBmdW5jdGlvbiBhcmVuYUJ1YmJsZVN0YXR1cygpIHsKICBpZiAoIW92ZXJsYXlBdmFpbGFibGUoKSkgcmV0dXJuIHsgc2hvd246IGZhbHNlLCBsaXZlOiBmYWxzZSB9CiAgcmV0dXJuIEFyZW5hT3ZlcmxheS5pc0J1YmJsZVNob3duKCkKfQoKZXhwb3J0IGZ1bmN0aW9uIG9uQXJlbmFMaXZlU3RhdGVDaGFuZ2VkKGNiOiAobGl2ZTogYm9vbGVhbikgPT4gdm9pZCkgewogIGlmICghb3ZlcmxheUF2YWlsYWJsZSgpKSByZXR1cm4geyByZW1vdmU6ICgpID0+IHt9IH0KICBjb25zdCBoYW5kbGU6IGFueSA9IEFyZW5hT3ZlcmxheS5hZGRMaXN0ZW5lcignbGl2ZVN0YXRlQ2hhbmdlZCcsIChkKSA9PiBjYihkLmxpdmUpKQogIHJldHVybiB7CiAgICByZW1vdmU6ICgpID0+IHsKICAgICAgaWYgKHR5cGVvZiBoYW5kbGU/LnJlbW92ZSA9PT0gJ2Z1bmN0aW9uJykgaGFuZGxlLnJlbW92ZSgpCiAgICAgIGVsc2UgaWYgKHR5cGVvZiBoYW5kbGU/LnRoZW4gPT09ICdmdW5jdGlvbicpIGhhbmRsZS50aGVuKChoOiBhbnkpID0+IGgucmVtb3ZlKCkpCiAgICB9LAogIH0KfQoKLyoqCiAqIEFwcGVsw6kgcXVhbmQgbGUgam91ZXVyIHJldmllbnQgc3VyIEFyZW5hIHBhcmNlIHF1J2lsIGEgdGFww6kgwqsgRMOpbWFycmVyIGxlIGxpdmUgwrsgZGFucyBsYQogKiBidWxsZSBhbG9ycyBxdSdhdWN1bmUgYXV0b3Jpc2F0aW9uIGRlIGNhcHR1cmUgZCfDqWNyYW4gdmFsaWRlIG4nw6l0YWl0IGRpc3BvbmlibGUgKGphbWFpcwogKiBkZW1hbmTDqWUsIHJlZnVzw6llLCBvdSBkw6lqw6AgY29uc29tbcOpZSBwYXIgdW4gbGl2ZSBwcsOpY8OpZGVudCBkZSBjZXR0ZSBtw6ptZSBzZXNzaW9uIGRlIGJ1bGxlKS4KICogQ8OibGzDqSB1bmUgZm9pcyBwb3VyIHRvdXRlcyBkYW5zIEFwcC50c3gsIHF1aSBhcHBlbGxlIHJldHJ5QXJlbmFMaXZlQWZ0ZXJQcm9qZWN0aW9uUHJvbXB0KCkuCiAqLwpleHBvcnQgZnVuY3Rpb24gb25BcmVuYUxpdmVQcm9qZWN0aW9uTmVlZGVkKGNiOiAoZGF0YTogeyBtYXRjaElkOiBzdHJpbmc7IHJvb21JZDogc3RyaW5nOyBtb2RlOiAnbWF0Y2gnIHwgJ3Jvb20nIH0pID0+IHZvaWQpIHsKICBpZiAoIW92ZXJsYXlBdmFpbGFibGUoKSkgcmV0dXJuIHsgcmVtb3ZlOiAoKSA9PiB7fSB9CiAgY29uc3QgaGFuZGxlOiBhbnkgPSBBcmVuYU92ZXJsYXkuYWRkTGlzdGVuZXIoJ2xpdmVQcm9qZWN0aW9uTmVlZGVkJywgY2IpCiAgcmV0dXJuIHsKICAgIHJlbW92ZTogKCkgPT4gewogICAgICBpZiAodHlwZW9mIGhhbmRsZT8ucmVtb3ZlID09PSAnZnVuY3Rpb24nKSBoYW5kbGUucmVtb3ZlKCkKICAgICAgZWxzZSBpZiAodHlwZW9mIGhhbmRsZT8udGhlbiA9PT0gJ2Z1bmN0aW9uJykgaGFuZGxlLnRoZW4oKGg6IGFueSkgPT4gaC5yZW1vdmUoKSkKICAgIH0sCiAgfQp9CgovKioKICogUmVkZW1hbmRlIGwnYXV0b3Jpc2F0aW9uIGRlIGNhcHR1cmUgZCfDqWNyYW4gcGVuZGFudCBxdSdBcmVuYSBlc3QgYXUgcHJlbWllciBwbGFuIChzZXVsZQogKiB1bmUgQWN0aXZpdHkgcGV1dCBkw6ljbGVuY2hlciBjZSBkaWFsb2d1ZSBzeXN0w6htZSksIHB1aXMgcmVsYW5jZSBsZSBsaXZlIGRhbnMgbGEgYnVsbGUgc2kgZWxsZQogKiBlc3QgYWNjb3Jkw6llLiBTaSBsZSBqb3VldXIgcmVmdXNlIMOgIG5vdXZlYXUsIG9uIG5lIGZhaXQgcmllbiBkZSBwbHVzIDogbGEgYnVsbGUgcmVzdGUKICogb3V2ZXJ0ZSBldCB1dGlsaXNhYmxlIG5vcm1hbGVtZW50LCBsZSBsaXZlIHJlc3RlIHNpbXBsZW1lbnQgaW5kaXNwb25pYmxlIHBvdXIgY2V0dGUgcGFydGllLgogKi8KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHJldHJ5QXJlbmFMaXZlQWZ0ZXJQcm9qZWN0aW9uUHJvbXB0KCkgewogIGlmICghb3ZlcmxheUF2YWlsYWJsZSgpKSByZXR1cm4KICBjb25zdCBwcm9qID0gYXdhaXQgQXJlbmFPdmVybGF5LnJlcXVlc3RQcm9qZWN0aW9uUGVybWlzc2lvbigpCiAgaWYgKHByb2ouZ3JhbnRlZCkgYXdhaXQgQXJlbmFPdmVybGF5LnJldHJ5U3RhcnRMaXZlKCkKfQoKLyoqCiAqIEFwcGVsw6kgcXVhbmQgbGUgam91ZXVyIGFwcHVpZSBzdXIgwqsgVGVybWluZXIgwrsgZGFucyBsYSBidWxsZSA6IGxlIGxpdmUgZXN0IGTDqWrDoAogKiBhcnLDqnTDqSBldCBsYSBidWxsZSBmZXJtw6llIGPDtHTDqSBuYXRpZiwgaWwgbmUgcmVzdGUgcXUnw6AgYW1lbmVyIGwnYXBwIGF1IHByZW1pZXIKICogcGxhbiBzdXIgbGUgYm9uIMOpY3JhbiAoZ8OpcsOpIGF1IG5pdmVhdSBkZSBBcHAudHN4LCBwYXMgw6ljcmFuIHBhciDDqWNyYW4pLgogKi8KZXhwb3J0IGZ1bmN0aW9uIG9uQXJlbmFFbmRSZXF1ZXN0ZWQoY2I6IChkYXRhOiB7IG1hdGNoSWQ6IHN0cmluZzsgcm9vbUlkOiBzdHJpbmc7IG1vZGU6ICdtYXRjaCcgfCAncm9vbScgfSkgPT4gdm9pZCkgewogIGlmICghb3ZlcmxheUF2YWlsYWJsZSgpKSByZXR1cm4geyByZW1vdmU6ICgpID0+IHt9IH0KICBjb25zdCBoYW5kbGU6IGFueSA9IEFyZW5hT3ZlcmxheS5hZGRMaXN0ZW5lcignZW5kUmVxdWVzdGVkJywgY2IpCiAgcmV0dXJuIHsKICAgIHJlbW92ZTogKCkgPT4gewogICAgICBpZiAodHlwZW9mIGhhbmRsZT8ucmVtb3ZlID09PSAnZnVuY3Rpb24nKSBoYW5kbGUucmVtb3ZlKCkKICAgICAgZWxzZSBpZiAodHlwZW9mIGhhbmRsZT8udGhlbiA9PT0gJ2Z1bmN0aW9uJykgaGFuZGxlLnRoZW4oKGg6IGFueSkgPT4gaC5yZW1vdmUoKSkKICAgIH0sCiAgfQp9Cg==
+import { registerPlugin, Capacitor } from '@capacitor/core'
+
+interface ArenaOverlayPlugin {
+  hasOverlayPermission(): Promise<{ granted: boolean }>
+  requestOverlayPermission(): Promise<{ granted: boolean }>
+  hasBatteryOptimizationExemption(): Promise<{ granted: boolean }>
+  requestBatteryOptimizationExemption(): Promise<{ granted: boolean }>
+  requestProjectionPermission(): Promise<{ granted: boolean }>
+  hasMicPermission(): Promise<{ granted: boolean }>
+  requestMicPermission(): Promise<{ granted: boolean }>
+  showBubble(opts: {
+    sessionId: string
+    matchId: string
+    roomId: string
+    mode: 'match' | 'room'
+    supabaseUrl: string
+    supabaseKey: string
+    accessToken: string
+    userId: string
+    displayName: string
+    audioAllowed: boolean
+    gamePackage?: string
+    gameLabel?: string
+  }): Promise<void>
+  hideBubble(): Promise<void>
+  isBubbleShown(): Promise<{ shown: boolean; live: boolean }>
+  retryStartLive(): Promise<void>
+  addListener(eventName: 'liveStateChanged', cb: (data: { live: boolean }) => void): any
+  addListener(eventName: 'endRequested', cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void): any
+  addListener(eventName: 'liveProjectionNeeded', cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void): any
+}
+
+const ArenaOverlay = registerPlugin<ArenaOverlayPlugin>('ArenaOverlay')
+
+export function overlayAvailable() {
+  return Capacitor.isNativePlatform()
+}
+
+/**
+ * Demande seulement les permissions nécessaires pour OUVRIR la bulle (affichage par-dessus
+ * les autres apps), puis la lance pour un match donné. La capture d'écran n'est PAS demandée
+ * ici : le joueur doit pouvoir échanger le code de salle et discuter même s'il n'a pas
+ * l'intention de lancer le live pour cette partie, ou s'il refuse/ignore ce dialogue système.
+ * Elle n'est demandée qu'au moment où le joueur tape « Démarrer le live » dans la bulle, à la
+ * volée (voir onArenaLiveProjectionNeeded / retryArenaLiveAfterProjectionPrompt ci-dessous).
+ * Doit être appelé pendant que l'appli Arena est au premier plan.
+ *
+ * `gamePackage`/`gameLabel` sont facultatifs : sans eux (salle amicale), le natif garde
+ * eFootball par défaut. En compétition, Match.tsx les renseigne d'après le jeu réel
+ * de la compétition (table `games`, colonne `android_package`).
+ */
+export async function startArenaBubble(args: {
+  matchId?: string
+  roomId?: string
+  mode: 'match' | 'room'
+  supabaseUrl: string
+  supabaseKey: string
+  accessToken: string
+  userId: string
+  displayName: string
+  gamePackage?: string
+  gameLabel?: string
+}) {
+  if (!overlayAvailable()) throw new Error('not_native')
+  let perm = await ArenaOverlay.hasOverlayPermission()
+  if (!perm.granted) perm = await ArenaOverlay.requestOverlayPermission()
+  if (!perm.granted) throw new Error('overlay_denied')
+  // Exemption d'optimisation de batterie : facultative, ne bloque jamais la bulle si le
+  // joueur refuse. Sur beaucoup de téléphones (Huawei/EMUI en tête, mais aussi Xiaomi,
+  // Oppo…), le système tue sinon le service de la bulle dès qu'Arena passe en arrière-plan,
+  // ce qui coupait la bulle en plein match sans que le joueur comprenne pourquoi.
+  try { await ArenaOverlay.requestBatteryOptimizationExemption() } catch { /* pas grave */ }
+  // Son du jeu en live : facultatif, on ne bloque jamais la bulle si le joueur refuse
+  // ou si le micro n'est pas disponible — le live continue simplement sans le son.
+  let audioAllowed = false
+  try {
+    const mic = await ArenaOverlay.requestMicPermission()
+    audioAllowed = !!mic.granted
+  } catch { /* pas grave : live vidéo seule, si jamais activé */ }
+  await ArenaOverlay.showBubble({ sessionId: '', matchId: '', roomId: '', audioAllowed, ...args })
+}
+
+export async function stopArenaBubble() {
+  if (!overlayAvailable()) return
+  await ArenaOverlay.hideBubble()
+}
+
+export async function arenaBubbleStatus() {
+  if (!overlayAvailable()) return { shown: false, live: false }
+  return ArenaOverlay.isBubbleShown()
+}
+
+export function onArenaLiveStateChanged(cb: (live: boolean) => void) {
+  if (!overlayAvailable()) return { remove: () => {} }
+  const handle: any = ArenaOverlay.addListener('liveStateChanged', (d) => cb(d.live))
+  return {
+    remove: () => {
+      if (typeof handle?.remove === 'function') handle.remove()
+      else if (typeof handle?.then === 'function') handle.then((h: any) => h.remove())
+    },
+  }
+}
+
+/**
+ * Appelé quand le joueur revient sur Arena parce qu'il a tapé « Démarrer le live » dans la
+ * bulle alors qu'aucune autorisation de capture d'écran valide n'était disponible (jamais
+ * demandée, refusée, ou déjà consommée par un live précédent de cette même session de bulle).
+ * Câblé une fois pour toutes dans App.tsx, qui appelle retryArenaLiveAfterProjectionPrompt().
+ */
+export function onArenaLiveProjectionNeeded(cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void) {
+  if (!overlayAvailable()) return { remove: () => {} }
+  const handle: any = ArenaOverlay.addListener('liveProjectionNeeded', cb)
+  return {
+    remove: () => {
+      if (typeof handle?.remove === 'function') handle.remove()
+      else if (typeof handle?.then === 'function') handle.then((h: any) => h.remove())
+    },
+  }
+}
+
+/**
+ * Redemande l'autorisation de capture d'écran pendant qu'Arena est au premier plan (seule
+ * une Activity peut déclencher ce dialogue système), puis relance le live dans la bulle si elle
+ * est accordée. Si le joueur refuse à nouveau, on ne fait rien de plus : la bulle reste
+ * ouverte et utilisable normalement, le live reste simplement indisponible pour cette partie.
+ */
+export async function retryArenaLiveAfterProjectionPrompt() {
+  if (!overlayAvailable()) return
+  const proj = await ArenaOverlay.requestProjectionPermission()
+  if (proj.granted) await ArenaOverlay.retryStartLive()
+}
+
+/**
+ * Appelé quand le joueur appuie sur « Terminer » dans la bulle : le live est déjà
+ * arrêté et la bulle fermée côté natif, il ne reste qu'à amener l'app au premier
+ * plan sur le bon écran (géré au niveau de App.tsx, pas écran par écran).
+ */
+export function onArenaEndRequested(cb: (data: { matchId: string; roomId: string; mode: 'match' | 'room' }) => void) {
+  if (!overlayAvailable()) return { remove: () => {} }
+  const handle: any = ArenaOverlay.addListener('endRequested', cb)
+  return {
+    remove: () => {
+      if (typeof handle?.remove === 'function') handle.remove()
+      else if (typeof handle?.then === 'function') handle.then((h: any) => h.remove())
+    },
+  }
+}
