@@ -1,1 +1,218 @@
-aW1wb3J0IFJlYWN0LCB7IGNyZWF0ZUNvbnRleHQsIHVzZUNvbnRleHQsIHVzZUVmZmVjdCwgdXNlSWQsIHVzZVJlZiwgdXNlU3RhdGUgfSBmcm9tICdyZWFjdCcKaW1wb3J0IHsgc2IgfSBmcm9tICcuL3N1cGFiYXNlJwoKZXhwb3J0IHR5cGUgUm91dGUgPSB7IG5hbWU6IHN0cmluZzsgcD86IGFueSB9CmV4cG9ydCBjb25zdCBDdHggPSBjcmVhdGVDb250ZXh0PGFueT4obnVsbCkKZXhwb3J0IGNvbnN0IHVzZUFwcCA9ICgpID0+IHVzZUNvbnRleHQoQ3R4KQoKZXhwb3J0IGZ1bmN0aW9uIGVyck1zZyhlOiBhbnkpOiBzdHJpbmcgewogIGNvbnN0IG06IHN0cmluZyA9IChlICYmIChlLm1lc3NhZ2UgfHwgZS5lcnJvcl9kZXNjcmlwdGlvbikpIHx8IFN0cmluZyhlIHx8ICdFcnJldXInKQogIGlmICgvRGF0YWJhc2UgZXJyb3Igc2F2aW5nIG5ldyB1c2VyL2kudGVzdChtKSkgcmV0dXJuICJJbnNjcmlwdGlvbiByZWZ1c8OpZSA6IHBzZXVkbyBkw6lqw6AgcHJpcyBvdSBkYXRlIGRlIG5haXNzYW5jZSBpbnZhbGlkZSAoMTYgYW5zIG1pbmltdW0pLiIKICBpZiAoL0ludmFsaWQgbG9naW4gY3JlZGVudGlhbHMvaS50ZXN0KG0pKSByZXR1cm4gJ0VtYWlsIG91IG1vdCBkZSBwYXNzZSBpbmNvcnJlY3QuJwogIGlmICgvYWxyZWFkeSByZWdpc3RlcmVkfGFscmVhZHkgYmVlbiByZWdpc3RlcmVkL2kudGVzdChtKSkgcmV0dXJuICdDZXQgZW1haWwgYSBkw6lqw6AgdW4gY29tcHRlLicKICBpZiAoL0VtYWlsIG5vdCBjb25maXJtZWQvaS50ZXN0KG0pKSByZXR1cm4gIkNvbmZpcm1lIGQnYWJvcmQgdG9uIGVtYWlsIChsaWVuIHJlw6d1IHBhciBtYWlsKS4iCiAgaWYgKC9GYWlsZWQgdG8gZmV0Y2h8TmV0d29ya0Vycm9yfE5ldHdvcmsgcmVxdWVzdCBmYWlsZWQvaS50ZXN0KG0pKSByZXR1cm4gJ1BhcyBkZSBjb25uZXhpb24gw6AgaW50ZXJuZXQuJwogIGlmICgvcmF0ZSBsaW1pdC9pLnRlc3QobSkpIHJldHVybiAnVHJvcCBkZSB0ZW50YXRpdmVzLiBSw6llc3NhaWUgZGFucyBxdWVscXVlcyBtaW51dGVzLicKICByZXR1cm4gbQp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gcnBjKG5hbWU6IHN0cmluZywgYXJncz86IGFueSkgewogIGNvbnN0IHsgZGF0YSwgZXJyb3IgfSA9IGF3YWl0IHNiLnJwYyhuYW1lLCBhcmdzIHx8IHt9KQogIGlmIChlcnJvcikgdGhyb3cgbmV3IEVycm9yKGVyck1zZyhlcnJvcikpCiAgcmV0dXJuIGRhdGEKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIHE8VCA9IGFueT4ocDogUHJvbWlzZUxpa2U8eyBkYXRhOiBUIHwgbnVsbDsgZXJyb3I6IGFueSB9Pik6IFByb21pc2U8VD4gewogIGNvbnN0IHsgZGF0YSwgZXJyb3IgfSA9IGF3YWl0IHAKICBpZiAoZXJyb3IpIHRocm93IG5ldyBFcnJvcihlcnJNc2coZXJyb3IpKQogIHJldHVybiBkYXRhIGFzIFQKfQoKZXhwb3J0IGNvbnN0IGZtdCA9IChkPzogc3RyaW5nIHwgbnVsbCkgPT4gewogIGlmICghZCkgcmV0dXJuICfigJMnCiAgY29uc3QgeCA9IG5ldyBEYXRlKGQpCiAgY29uc3QgZGF5ID0geC50b0xvY2FsZURhdGVTdHJpbmcoJ2ZyLUZSJywgeyB3ZWVrZGF5OiAnc2hvcnQnLCBkYXk6ICdudW1lcmljJywgbW9udGg6ICdzaG9ydCcgfSkKICByZXR1cm4gZGF5ICsgJyDDoCAnICsgeC50b0xvY2FsZVRpbWVTdHJpbmcoJ2ZyLUZSJywgeyBob3VyOiAnMi1kaWdpdCcsIG1pbnV0ZTogJzItZGlnaXQnIH0pCn0KZXhwb3J0IGZ1bmN0aW9uIGluVHh0KGQ/OiBzdHJpbmcgfCBudWxsKSB7CiAgaWYgKCFkKSByZXR1cm4gJycKICBjb25zdCBtcyA9IG5ldyBEYXRlKGQpLmdldFRpbWUoKSAtIERhdGUubm93KCkKICBpZiAobXMgPCAwKSByZXR1cm4gJ0VuIGNvdXJzJwogIGNvbnN0IG0gPSBNYXRoLnJvdW5kKG1zIC8gNjAwMDApCiAgaWYgKG0gPCA2MCkgcmV0dXJuICdEYW5zICcgKyBNYXRoLm1heCgxLCBtKSArICcgbWluJwogIGNvbnN0IGggPSBNYXRoLnJvdW5kKG0gLyA2MCkKICBpZiAoaCA8IDI0KSByZXR1cm4gJ0RhbnMgJyArIGggKyAnIGgnCiAgcmV0dXJuICdEYW5zICcgKyBNYXRoLnJvdW5kKGggLyAyNCkgKyAnIGonCn0KZXhwb3J0IGZ1bmN0aW9uIGxlZnRUeHQoZD86IHN0cmluZyB8IG51bGwpIHsKICBjb25zdCBtcyA9IG5ldyBEYXRlKGQgfHwgMCkuZ2V0VGltZSgpIC0gRGF0ZS5ub3coKQogIGlmIChtcyA8PSAwKSByZXR1cm4gJycKICBjb25zdCBtID0gTWF0aC5mbG9vcihtcyAvIDYwMDAwKSwgaCA9IE1hdGguZmxvb3IobSAvIDYwKQogIHJldHVybiAnZGFucyAnICsgKGggPyBoICsgJyBoICcgOiAnJykgKyAobSAlIDYwKSArICcgbWluJwp9CmV4cG9ydCBjb25zdCBoaG1tID0gKGQ/OiBzdHJpbmcgfCBudWxsKSA9PiAoZCA/IG5ldyBEYXRlKGQpLnRvTG9jYWxlVGltZVN0cmluZygnZnItRlInLCB7IGhvdXI6ICcyLWRpZ2l0JywgbWludXRlOiAnMi1kaWdpdCcgfSkgOiAn4oCTJykKCmV4cG9ydCBjb25zdCBGT1JNQVRTOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+ID0geyBlbGltOiAnw4lsaW1pbmF0aW9uIGRpcmVjdGUnLCBycjogJ0NoYW1waW9ubmF0JywgcG91bGVzOiAnUG91bGVzICsgw6lsaW1pbmF0aW9uJyB9CmV4cG9ydCBjb25zdCBQUkVTRVRTOiBSZWNvcmQ8c3RyaW5nLCBzdHJpbmc+ID0geyBjOiAnQ291cnQgwrcgNiBtaW4nLCBzOiAnU3RhbmRhcmQgwrcgMTAgbWluJywgbDogJ0xvbmcgwrcgMTUgbWluJyB9CmV4cG9ydCBjb25zdCBTVEFUVVM6IFJlY29yZDxzdHJpbmcsIFtzdHJpbmcsIHN0cmluZ10+ID0gewogIG9wZW46IFsnSW5zY3JpcHRpb25zIG91dmVydGVzJywgJ2Itb2snXSwKICBjbG9zZWQ6IFsnSW5zY3JpcHRpb25zIGZlcm3DqWVzJywgJ2Itd2FpdCddLAogIG9uZ29pbmc6IFsnRW4gY291cnMnLCAnYi1nb2xkJ10sCiAgZmluaXNoZWQ6IFsnVGVybWluw6knLCAnYi13YWl0J10sCiAgY2FuY2VsbGVkOiBbJ0FubnVsw6knLCAnYi13YWl0J10sCn0KCmV4cG9ydCBmdW5jdGlvbiB1c2VMb2FkPFQ+KGZuOiAoKSA9PiBQcm9taXNlPFQ+LCBkZXBzOiBhbnlbXSwgcG9sbE1zID0gMCkgewogIGNvbnN0IFtkYXRhLCBzZXREYXRhXSA9IHVzZVN0YXRlPFQgfCBudWxsPihudWxsKQogIGNvbnN0IFtlcnIsIHNldEVycl0gPSB1c2VTdGF0ZSgnJykKICBjb25zdCBbbG9hZGluZywgc2V0TG9hZGluZ10gPSB1c2VTdGF0ZSh0cnVlKQogIGNvbnN0IGFsaXZlID0gdXNlUmVmKHRydWUpCiAgY29uc3QgcnVuID0gYXN5bmMgKHNpbGVudCA9IGZhbHNlKSA9PiB7CiAgICB0cnkgewogICAgICBpZiAoIXNpbGVudCkgc2V0TG9hZGluZyh0cnVlKQogICAgICBjb25zdCByID0gYXdhaXQgZm4oKQogICAgICBpZiAoYWxpdmUuY3VycmVudCkgeyBzZXREYXRhKHIpOyBzZXRFcnIoJycpIH0KICAgIH0gY2F0Y2ggKGU6IGFueSkgewogICAgICBpZiAoYWxpdmUuY3VycmVudCkgc2V0RXJyKGVyck1zZyhlKSkKICAgIH0gZmluYWxseSB7CiAgICAgIGlmIChhbGl2ZS5jdXJyZW50KSBzZXRMb2FkaW5nKGZhbHNlKQogICAgfQogIH0KICB1c2VFZmZlY3QoKCkgPT4gewogICAgYWxpdmUuY3VycmVudCA9IHRydWUKICAgIHJ1bigpCiAgICBjb25zdCB0ID0gcG9sbE1zID8gc2V0SW50ZXJ2YWwoKCkgPT4gcnVuKHRydWUpLCBwb2xsTXMpIDogbnVsbAogICAgcmV0dXJuICgpID0+IHsgYWxpdmUuY3VycmVudCA9IGZhbHNlOyBpZiAodCkgY2xlYXJJbnRlcnZhbCh0KSB9CiAgICAvLyBlc2xpbnQtZGlzYWJsZS1uZXh0LWxpbmUKICB9LCBkZXBzKQogIHJldHVybiB7IGRhdGEsIGVyciwgbG9hZGluZywgcmVsb2FkOiAoKSA9PiBydW4odHJ1ZSkgfQp9CgpleHBvcnQgZnVuY3Rpb24gVG9wKHsgdGl0bGUsIGJhY2sgPSB0cnVlLCByaWdodCB9OiB7IHRpdGxlOiBzdHJpbmc7IGJhY2s/OiBib29sZWFuOyByaWdodD86IFJlYWN0LlJlYWN0Tm9kZSB9KSB7CiAgY29uc3QgeyBuYXYgfSA9IHVzZUFwcCgpCiAgcmV0dXJuICgKICAgIDxkaXYgY2xhc3NOYW1lPSJ0b3AiPgogICAgICB7YmFjayAmJiA8YnV0dG9uIGNsYXNzTmFtZT0iYmFjayIgb25DbGljaz17KCkgPT4gbmF2LmJhY2soKX0gYXJpYS1sYWJlbD0iUmV0b3VyIj7igLk8L2J1dHRvbj59CiAgICAgIDxoMj57dGl0bGV9PC9oMj4KICAgICAge3JpZ2h0fQogICAgPC9kaXY+CiAgKQp9CgpleHBvcnQgY29uc3QgU3BpbiA9ICh7IHRleHQgPSAnQ2hhcmdlbWVudOKApicgfTogeyB0ZXh0Pzogc3RyaW5nIH0pID0+IDxkaXYgY2xhc3NOYW1lPSJzcGluIj57dGV4dH08L2Rpdj4KZXhwb3J0IGNvbnN0IEVyckJveCA9ICh7IHRleHQgfTogeyB0ZXh0OiBzdHJpbmcgfSkgPT4gKHRleHQgPyA8ZGl2IGNsYXNzTmFtZT0iZXJyIj57dGV4dH08L2Rpdj4gOiBudWxsKQoKZXhwb3J0IGZ1bmN0aW9uIExvZ28oeyBzaXplID0gOTIsIGdsb3cgPSB0cnVlIH06IHsgc2l6ZT86IG51bWJlcjsgZ2xvdz86IGJvb2xlYW4gfSkgewogIGNvbnN0IHVpZCA9IHVzZUlkKCkucmVwbGFjZSgvW14tYS16QS1aMC05XS9nLCAnJykKICByZXR1cm4gKAogICAgPHN2ZyB2aWV3Qm94PSIwIDAgMTAwIDkwIiB3aWR0aD17c2l6ZX0gaGVpZ2h0PXtzaXplICogMC45MX0gYXJpYS1oaWRkZW49InRydWUiCiAgICAgIGNsYXNzTmFtZT17Z2xvdyA/ICdsb2dvLXN2ZycgOiB1bmRlZmluZWR9IHN0eWxlPXt7IG1hcmdpbjogJzAgYXV0bycsIGRpc3BsYXk6ICdibG9jaycsIG92ZXJmbG93OiAndmlzaWJsZScgfX0+CiAgICAgIDxkZWZzPgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD17YGxhJHt1aWR9YH0geDE9IjAlIiB5MT0iMTAwJSIgeDI9IjAlIiB5Mj0iMCUiPgogICAgICAgICAgPHN0b3Agb2Zmc2V0PSIwJSIgc3RvcENvbG9yPSIjMkY3QkZGIiAvPgogICAgICAgICAgPHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9IiMzNUQwRkYiIC8+CiAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICB7LyogdXNlclNwYWNlT25Vc2UgOiBsZSB0cmFjw6kgZGUgbGEgYmFycmUgZXN0IHVuZSBsaWduZSBkZSBoYXV0ZXVyIG51bGxlIChNMzYgNjZoMjgpLAogICAgICAgICAgICBldCB1biBkw6lncmFkw6kgZW4gdW5pdMOpcyBwYXIgZMOpZmF1dCAob2JqZWN0Qm91bmRpbmdCb3gpIHN1ciB1bmUgYmJveCBkw6lnw6luw6lyw6llIG5lCiAgICAgICAgICAgIHMnYWZmaWNoZSBwYXMgZHUgdG91dCDigJQgZCdvw7kgZGVzIGNvb3Jkb25uw6llcyBleHBsaWNpdGVzIGljaS4gKi99CiAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPXtgbGcke3VpZH1gfSBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjM2IiB5MT0iNjYiIHgyPSI2NCIgeTI9IjY2Ij4KICAgICAgICAgIDxzdG9wIG9mZnNldD0iMCUiIHN0b3BDb2xvcj0iI0Y1QjgzRCIgLz4KICAgICAgICAgIDxzdG9wIG9mZnNldD0iMTAwJSIgc3RvcENvbG9yPSIjRkZEODczIiAvPgogICAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICAgIDwvZGVmcz4KICAgICAgPHBhdGggZD0iTTUwIDQgOTQgODRINzJMNTAgNDAgMjggODRINloiIGZpbGw9e2B1cmwoI2xhJHt1aWR9KWB9IC8+CiAgICAgIDxwYXRoIGQ9Ik0zNiA2NmgyOCIgc3Ryb2tlPXtgdXJsKCNsZyR7dWlkfSlgfSBzdHJva2VXaWR0aD0iNyIgc3Ryb2tlTGluZWNhcD0icm91bmQiIC8+CiAgICA8L3N2Zz4KICApCn0KCi8qKiBBbm5lYXUgSFVEIGhleGFnb25hbCBkw6ljb3JhdGlmIChyZXDDqHJlcyBmYcOnb24gdmlzZXVyKSwgdXRpbGlzw6kgZGVycmnDqHJlIGxlIGxvZ28gc3VyIGwnw6ljcmFuCiAqICBkZSBkw6ltYXJyYWdlIGV0IGF1dHJlcyBncmFuZHMgZm9ybWF0cyDigJQgdHJvcCBmaW4gcG91ciBsJ2ljw7RuZSBkZSBsJ2FwcCwgcsOpc2VydsOpIGF1ICJncmFuZCIuICovCmV4cG9ydCBmdW5jdGlvbiBIdWRSaW5nKHsgc2l6ZSA9IDIyMCB9OiB7IHNpemU/OiBudW1iZXIgfSkgewogIHJldHVybiAoCiAgICA8c3ZnIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD17c2l6ZX0gaGVpZ2h0PXtzaXplfSBhcmlhLWhpZGRlbj0idHJ1ZSIgY2xhc3NOYW1lPSJodWQtcmluZyI+CiAgICAgIDxwb2x5Z29uIHBvaW50cz0iMjU2LDQyIDQyMCwxMzYgNDIwLDMyNCAyNTYsNDE4IDkyLDMyNCA5MiwxMzYiCiAgICAgICAgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzVEMEZGIiBzdHJva2VXaWR0aD0iNC41IiBzdHJva2VEYXNoYXJyYXk9IjI2IDE0IiBvcGFjaXR5PXswLjU1fSAvPgogICAgICA8ZyBzdHJva2U9IiNGNUI4M0QiIHN0cm9rZVdpZHRoPSI1IiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgb3BhY2l0eT17MC44NX0+CiAgICAgICAgPGxpbmUgeDE9IjI1NiIgeTE9IjQyIiB4Mj0iMjU2IiB5Mj0iMjAiIC8+CiAgICAgICAgPGxpbmUgeDE9IjQyMCIgeTE9IjEzNiIgeDI9IjQ0MCIgeTI9IjEyNCIgLz4KICAgICAgICA8bGluZSB4MT0iNDIwIiB5MT0iMzI0IiB4Mj0iNDQwIiB5Mj0iMzM2IiAvPgogICAgICAgIDxsaW5lIHgxPSIyNTYiIHkxPSI0MTgiIHgyPSIyNTYiIHkyPSI0NDAiIC8+CiAgICAgICAgPGxpbmUgeDE9IjkyIiB5MT0iMzI0IiB4Mj0iNzIiIHkyPSIzMzYiIC8+CiAgICAgICAgPGxpbmUgeDE9IjkyIiB5MT0iMTM2IiB4Mj0iNzIiIHkyPSIxMjQiIC8+CiAgICAgIDwvZz4KICAgIDwvc3ZnPgogICkKfQoKZXhwb3J0IGZ1bmN0aW9uIGFnZShkb2I6IHN0cmluZykgewogIGNvbnN0IGQgPSBuZXcgRGF0ZShkb2IpLCBuID0gbmV3IERhdGUoKQogIGxldCBhID0gbi5nZXRGdWxsWWVhcigpIC0gZC5nZXRGdWxsWWVhcigpCiAgY29uc3QgbSA9IG4uZ2V0TW9udGgoKSAtIGQuZ2V0TW9udGgoKQogIGlmIChtIDwgMCB8fCAobSA9PT0gMCAmJiBuLmdldERhdGUoKSA8IGQuZ2V0RGF0ZSgpKSkgYS0tCiAgcmV0dXJuIGEKfQoKZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIG5hbWVzT2YoaWRzOiAoc3RyaW5nIHwgbnVsbCB8IHVuZGVmaW5lZClbXSk6IFByb21pc2U8UmVjb3JkPHN0cmluZywgc3RyaW5nPj4gewogIGNvbnN0IHUgPSBBcnJheS5mcm9tKG5ldyBTZXQoaWRzLmZpbHRlcihCb29sZWFuKSkpIGFzIHN0cmluZ1tdCiAgaWYgKCF1Lmxlbmd0aCkgcmV0dXJuIHt9CiAgY29uc3Qgcm93cyA9IGF3YWl0IHE8YW55W10+KHNiLmZyb20oJ3Byb2ZpbGVzJykuc2VsZWN0KCdpZCx1c2VybmFtZScpLmluKCdpZCcsIHUpKQogIGNvbnN0IG86IFJlY29yZDxzdHJpbmcsIHN0cmluZz4gPSB7fQogIHJvd3MuZm9yRWFjaCgocikgPT4gKG9bci5pZF0gPSByLnVzZXJuYW1lKSkKICByZXR1cm4gbwp9CgpleHBvcnQgZnVuY3Rpb24gR2FtZUFydCh7IHNpemUgPSA1NCB9OiB7IHNpemU/OiBudW1iZXIgfSkgewogIGNvbnN0IHVpZCA9IHVzZUlkKCkKICBjb25zdCBiZyA9IGBnaWIke3VpZH1gLCBzdHJpcGUgPSBgZ2lzJHt1aWR9YAogIHJldHVybiAoCiAgICA8c3ZnIHZpZXdCb3g9IjAgMCA1NCA1NCIgd2lkdGg9e3NpemV9IGhlaWdodD17c2l6ZX0gc3R5bGU9e3sgZmxleDogJ25vbmUnLCBib3JkZXJSYWRpdXM6IDEyIH19IGFyaWEtaGlkZGVuPSJ0cnVlIj4KICAgICAgPGRlZnM+CiAgICAgICAgPGxpbmVhckdyYWRpZW50IGlkPXtiZ30geDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wQ29sb3I9IiMxYzJhNjYiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9IiMwRTE2MzAiIC8+CiAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9e3N0cmlwZX0geDE9IjAlIiB5MT0iMCUiIHgyPSIxMDAlIiB5Mj0iMTAwJSI+CiAgICAgICAgICA8c3RvcCBvZmZzZXQ9IjAlIiBzdG9wQ29sb3I9IiNGNUI4M0QiIC8+PHN0b3Agb2Zmc2V0PSIxMDAlIiBzdG9wQ29sb3I9IiNGRkQ4NzMiIC8+CiAgICAgICAgPC9saW5lYXJHcmFkaWVudD4KICAgICAgPC9kZWZzPgogICAgICA8cmVjdCB3aWR0aD0iNTQiIGhlaWdodD0iNTQiIHJ4PSIxMiIgZmlsbD17YHVybCgjJHtiZ30pYH0gLz4KICAgICAgPHBhdGggZD0iTTU0IDAgTDU0IDIwIEwzMCAwIFoiIGZpbGw9e2B1cmwoIyR7c3RyaXBlfSlgfSBvcGFjaXR5PSIuOTUiIC8+CiAgICAgIDxjaXJjbGUgY3g9IjIzIiBjeT0iMzEiIHI9IjEzLjUiIGZpbGw9IiNFOEVFRkYiIC8+CiAgICAgIDxwYXRoIGQ9Ik0yMyAyMy41bDQuNiAzLjMtMS44IDUuM2gtNS42bC0xLjgtNS4zWiIgZmlsbD0iIzE3MWExZiIgLz4KICAgICAgPHBhdGggZD0iTTIzIDIzLjV2LTVNMjcuNiAyNi44bDUuMy0xLjdNMjUuOCAzMi4zbDMuMyA0LjdNMjAuMiAzMi4zbC0zLjMgNC43TTE4LjQgMjYuOGwtNS4zLTEuNyIgc3Ryb2tlPSIjMTcxYTFmIiBzdHJva2VXaWR0aD0iMS4zIiBzdHJva2VMaW5lY2FwPSJyb3VuZCIgLz4KICAgICAgPHRleHQgeD0iNDAiIHk9IjQ3IiB0ZXh0QW5jaG9yPSJtaWRkbGUiIGZvbnRGYW1pbHk9InZhcigtLWRpc3BsYXkpIiBmb250V2VpZ2h0PXs4MDB9IGZvbnRTaXplPSI3LjUiIGZpbGw9IiMzNUQwRkYiIGxldHRlclNwYWNpbmc9Ii41Ij5lRkI8L3RleHQ+CiAgICA8L3N2Zz4KICApCn0KCmV4cG9ydCBmdW5jdGlvbiBBdih7IG5hbWUsIHNpemUgPSA0MCwgdXJsIH06IHsgbmFtZT86IHN0cmluZzsgc2l6ZT86IG51bWJlcjsgdXJsPzogc3RyaW5nIHwgbnVsbCB9KSB7CiAgY29uc3QgaCA9IEFycmF5LmZyb20obmFtZSB8fCAnPycpLnJlZHVjZSgoYSwgYykgPT4gKGEgKiAzMSArIGMuY2hhckNvZGVBdCgwKSkgJSAzNjAsIDcpCiAgcmV0dXJuICgKICAgIDxkaXYgY2xhc3NOYW1lPSJ0aWxlIiBzdHlsZT17eyB3aWR0aDogc2l6ZSwgaGVpZ2h0OiBzaXplLCBib3JkZXJSYWRpdXM6ICc1MCUnLCBmb250U2l6ZTogc2l6ZSAqIDAuNCwgYmFja2dyb3VuZDogdXJsID8gYGNlbnRlci9jb3ZlciB1cmwoJHt1cmx9KWAgOiBgbGluZWFyLWdyYWRpZW50KDEzNWRlZyxoc2woJHtofSA3MCUgNTUlKSxoc2woJHsoaCArIDQwKSAlIDM2MH0gNzUlIDQ1JSkpYCB9fT4KICAgICAge3VybCA/ICcnIDogKG5hbWUgfHwgJz8nKS5zbGljZSgwLCAxKS50b1VwcGVyQ2FzZSgpfQogICAgPC9kaXY+CiAgKQp9CgpleHBvcnQgYXN5bmMgZnVuY3Rpb24gb3BlbkVmb290YmFsbCh0b2FzdDogKHQ6IHN0cmluZykgPT4gdm9pZCwgcGtnID0gJ2pwLmtvbmFtaS5wZXNhbScsIGxhYmVsID0gJ2VGb290YmFsbCcpIHsKICB0cnkgewogICAgY29uc3QgeyBBcHBMYXVuY2hlciB9ID0gYXdhaXQgaW1wb3J0KCdAY2FwYWNpdG9yL2FwcC1sYXVuY2hlcicpCiAgICBhd2FpdCBBcHBMYXVuY2hlci5vcGVuVXJsKHsgdXJsOiBwa2cgfSkKICB9IGNhdGNoIHsKICAgIHRvYXN0KGBJbXBvc3NpYmxlIGQnb3V2cmlyICR7bGFiZWx9IDogdsOpcmlmaWUgcXUnaWwgZXN0IGluc3RhbGzDqS5gKQogIH0KfQoKLy8gVsOpcmlmaWUgcXUndW4gamV1IGVzdCBiaWVuIGluc3RhbGzDqSBhdmFudCBkZSBwcm9wb3NlciBsYSBidWxsZSBmbG90dGFudGUgOgovLyBpbnV0aWxlIGRlIGwnb3V2cmlyIHNpIGxlIGpvdWV1ciBuJ2EgbcOqbWUgcGFzIGxlIGpldSBzdXIgc29uIHTDqWzDqXBob25lLgovLyBQcmVuZCBlbiBwYXJhbcOodHJlIGwnaWRlbnRpZmlhbnQgZGUgcGFxdWV0IEFuZHJvaWQgZHUgamV1IGNvbmNlcm7DqSAoZGVmYXV0IDogZUZvb3RiYWxsLAovLyB1dGlsaXPDqSBwYXIgbGVzIHNhbGxlcyBhbWljYWxlcywgdG91am91cnMgZUZvb3RiYWxsKS4KZXhwb3J0IGFzeW5jIGZ1bmN0aW9uIGVmb290YmFsbEluc3RhbGxlZChwa2cgPSAnanAua29uYW1pLnBlc2FtJyk6IFByb21pc2U8Ym9vbGVhbj4gewogIHRyeSB7CiAgICBjb25zdCB7IEFwcExhdW5jaGVyIH0gPSBhd2FpdCBpbXBvcnQoJ0BjYXBhY2l0b3IvYXBwLWxhdW5jaGVyJykKICAgIGNvbnN0IHIgPSBhd2FpdCBBcHBMYXVuY2hlci5jYW5PcGVuVXJsKHsgdXJsOiBwa2cgfSkKICAgIHJldHVybiAhIXIudmFsdWUKICB9IGNhdGNoIHsKICAgIHJldHVybiB0cnVlIC8vIG9uIG5lIGJsb3F1ZSBqYW1haXMgc2kgbGEgdsOpcmlmaWNhdGlvbiBlbGxlLW3Dqm1lIMOpY2hvdWUKICB9Cn0K
+import React, { createContext, useContext, useEffect, useId, useRef, useState } from 'react'
+import { sb } from './supabase'
+
+export type Route = { name: string; p?: any }
+export const Ctx = createContext<any>(null)
+export const useApp = () => useContext(Ctx)
+
+export function errMsg(e: any): string {
+  const m: string = (e && (e.message || e.error_description)) || String(e || 'Erreur')
+  if (/Database error saving new user/i.test(m)) return "Inscription refusée : pseudo déjà pris ou date de naissance invalide (16 ans minimum)."
+  if (/Invalid login credentials/i.test(m)) return 'Email ou mot de passe incorrect.'
+  if (/already registered|already been registered/i.test(m)) return 'Cet email a déjà un compte.'
+  if (/Email not confirmed/i.test(m)) return "Confirme d'abord ton email (lien reçu par mail)."
+  if (/Failed to fetch|NetworkError|Network request failed/i.test(m)) return 'Pas de connexion à internet.'
+  if (/rate limit/i.test(m)) return 'Trop de tentatives. Réessaie dans quelques minutes.'
+  return m
+}
+
+export async function rpc(name: string, args?: any) {
+  const { data, error } = await sb.rpc(name, args || {})
+  if (error) throw new Error(errMsg(error))
+  return data
+}
+
+export async function q<T = any>(p: PromiseLike<{ data: T | null; error: any }>): Promise<T> {
+  const { data, error } = await p
+  if (error) throw new Error(errMsg(error))
+  return data as T
+}
+
+export const fmt = (d?: string | null) => {
+  if (!d) return '–'
+  const x = new Date(d)
+  const day = x.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+  return day + ' à ' + x.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+}
+export function inTxt(d?: string | null) {
+  if (!d) return ''
+  const ms = new Date(d).getTime() - Date.now()
+  if (ms < 0) return 'En cours'
+  const m = Math.round(ms / 60000)
+  if (m < 60) return 'Dans ' + Math.max(1, m) + ' min'
+  const h = Math.round(m / 60)
+  if (h < 24) return 'Dans ' + h + ' h'
+  return 'Dans ' + Math.round(h / 24) + ' j'
+}
+export function leftTxt(d?: string | null) {
+  const ms = new Date(d || 0).getTime() - Date.now()
+  if (ms <= 0) return ''
+  const m = Math.floor(ms / 60000), h = Math.floor(m / 60)
+  return 'dans ' + (h ? h + ' h ' : '') + (m % 60) + ' min'
+}
+export const hhmm = (d?: string | null) => (d ? new Date(d).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : '–')
+
+export const FORMATS: Record<string, string> = { elim: 'Élimination directe', rr: 'Championnat', poules: 'Poules + élimination' }
+export const PRESETS: Record<string, string> = { c: 'Court · 6 min', s: 'Standard · 10 min', l: 'Long · 15 min' }
+export const STATUS: Record<string, [string, string]> = {
+  open: ['Inscriptions ouvertes', 'b-ok'],
+  closed: ['Inscriptions fermées', 'b-wait'],
+  ongoing: ['En cours', 'b-gold'],
+  finished: ['Terminé', 'b-wait'],
+  cancelled: ['Annulé', 'b-wait'],
+}
+
+export function useLoad<T>(fn: () => Promise<T>, deps: any[], pollMs = 0) {
+  const [data, setData] = useState<T | null>(null)
+  const [err, setErr] = useState('')
+  const [loading, setLoading] = useState(true)
+  const alive = useRef(true)
+  const run = async (silent = false) => {
+    try {
+      if (!silent) setLoading(true)
+      const r = await fn()
+      if (alive.current) { setData(r); setErr('') }
+    } catch (e: any) {
+      if (alive.current) setErr(errMsg(e))
+    } finally {
+      if (alive.current) setLoading(false)
+    }
+  }
+  useEffect(() => {
+    alive.current = true
+    run()
+    const t = pollMs ? setInterval(() => run(true), pollMs) : null
+    return () => { alive.current = false; if (t) clearInterval(t) }
+    // eslint-disable-next-line
+  }, deps)
+  return { data, err, loading, reload: () => run(true) }
+}
+
+export function Top({ title, back = true, right }: { title: string; back?: boolean; right?: React.ReactNode }) {
+  const { nav } = useApp()
+  return (
+    <div className="top">
+      {back && <button className="back" onClick={() => nav.back()} aria-label="Retour">‹</button>}
+      <h2>{title}</h2>
+      {right}
+    </div>
+  )
+}
+
+export const Spin = ({ text = 'Chargement…' }: { text?: string }) => <div className="spin">{text}</div>
+export const ErrBox = ({ text }: { text: string }) => (text ? <div className="err">{text}</div> : null)
+
+export function Logo({ size = 92, glow = true }: { size?: number; glow?: boolean }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, '')
+  return (
+    <svg viewBox="0 0 100 90" width={size} height={size * 0.91} aria-hidden="true"
+      className={glow ? 'logo-svg' : undefined} style={{ margin: '0 auto', display: 'block', overflow: 'visible' }}>
+      <defs>
+        <linearGradient id={`la${uid}`} x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0%" stopColor="#2F7BFF" />
+          <stop offset="100%" stopColor="#35D0FF" />
+        </linearGradient>
+        {/* userSpaceOnUse : le tracé de la barre est une ligne de hauteur nulle (M36 66h28),
+            et un dégradé en unités par défaut (objectBoundingBox) sur une bbox dégénérée ne
+            s'affiche pas du tout — d'où des coordonnées explicites ici. */}
+        <linearGradient id={`lg${uid}`} gradientUnits="userSpaceOnUse" x1="36" y1="66" x2="64" y2="66">
+          <stop offset="0%" stopColor="#F5B83D" />
+          <stop offset="100%" stopColor="#FFD873" />
+        </linearGradient>
+      </defs>
+      <path d="M50 4 94 84H72L50 40 28 84H6Z" fill={`url(#la${uid})`} />
+      <path d="M36 66h28" stroke={`url(#lg${uid})`} strokeWidth="7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+/** Anneau HUD hexagonal décoratif (repères façon viseur), utilisé derrière le logo sur l'écran
+ *  de démarrage et autres grands formats — trop fin pour l'icône de l'app, réservé au "grand". */
+export function HudRing({ size = 220 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 512 512" width={size} height={size} aria-hidden="true" className="hud-ring">
+      <polygon points="256,42 420,136 420,324 256,418 92,324 92,136"
+        fill="none" stroke="#35D0FF" strokeWidth="4.5" strokeDasharray="26 14" opacity={0.55} />
+      <g stroke="#F5B83D" strokeWidth="5" strokeLinecap="round" opacity={0.85}>
+        <line x1="256" y1="42" x2="256" y2="20" />
+        <line x1="420" y1="136" x2="440" y2="124" />
+        <line x1="420" y1="324" x2="440" y2="336" />
+        <line x1="256" y1="418" x2="256" y2="440" />
+        <line x1="92" y1="324" x2="72" y2="336" />
+        <line x1="92" y1="136" x2="72" y2="124" />
+      </g>
+    </svg>
+  )
+}
+
+export function age(dob: string) {
+  const d = new Date(dob), n = new Date()
+  let a = n.getFullYear() - d.getFullYear()
+  const m = n.getMonth() - d.getMonth()
+  if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--
+  return a
+}
+
+export async function namesOf(ids: (string | null | undefined)[]): Promise<Record<string, string>> {
+  const u = Array.from(new Set(ids.filter(Boolean))) as string[]
+  if (!u.length) return {}
+  const rows = await q<any[]>(sb.from('profiles').select('id,username').in('id', u))
+  const o: Record<string, string> = {}
+  rows.forEach((r) => (o[r.id] = r.username))
+  return o
+}
+
+export function GameArt({ size = 54 }: { size?: number }) {
+  const uid = useId()
+  const bg = `gib${uid}`, stripe = `gis${uid}`
+  return (
+    <svg viewBox="0 0 54 54" width={size} height={size} style={{ flex: 'none', borderRadius: 12 }} aria-hidden="true">
+      <defs>
+        <linearGradient id={bg} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#1c2a66" /><stop offset="100%" stopColor="#0E1630" />
+        </linearGradient>
+        <linearGradient id={stripe} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#F5B83D" /><stop offset="100%" stopColor="#FFD873" />
+        </linearGradient>
+      </defs>
+      <rect width="54" height="54" rx="12" fill={`url(#${bg})`} />
+      <path d="M54 0 L54 20 L30 0 Z" fill={`url(#${stripe})`} opacity=".95" />
+      <circle cx="23" cy="31" r="13.5" fill="#E8EEFF" />
+      <path d="M23 23.5l4.6 3.3-1.8 5.3h-5.6l-1.8-5.3Z" fill="#171a1f" />
+      <path d="M23 23.5v-5M27.6 26.8l5.3-1.7M25.8 32.3l3.3 4.7M20.2 32.3l-3.3 4.7M18.4 26.8l-5.3-1.7" stroke="#171a1f" strokeWidth="1.3" strokeLinecap="round" />
+      <text x="40" y="47" textAnchor="middle" fontFamily="var(--display)" fontWeight={800} fontSize="7.5" fill="#35D0FF" letterSpacing=".5">eFB</text>
+    </svg>
+  )
+}
+
+export function Av({ name, size = 40, url }: { name?: string; size?: number; url?: string | null }) {
+  const h = Array.from(name || '?').reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7)
+  return (
+    <div className="tile" style={{ width: size, height: size, borderRadius: '50%', fontSize: size * 0.4, background: url ? `center/cover url(${url})` : `linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h + 40) % 360} 75% 45%))` }}>
+      {url ? '' : (name || '?').slice(0, 1).toUpperCase()}
+    </div>
+  )
+}
+
+export async function openEfootball(toast: (t: string) => void, pkg = 'jp.konami.pesam', label = 'eFootball') {
+  try {
+    const { AppLauncher } = await import('@capacitor/app-launcher')
+    await AppLauncher.openUrl({ url: pkg })
+  } catch {
+    toast(`Impossible d'ouvrir ${label} : vérifie qu'il est installé.`)
+  }
+}
+
+// Vérifie qu'un jeu est bien installé avant de proposer la bulle flottante :
+// inutile de l'ouvrir si le joueur n'a même pas le jeu sur son téléphone.
+// Prend en paramètre l'identifiant de paquet Android du jeu concerné (defaut : eFootball,
+// utilisé par les salles amicales, toujours eFootball).
+export async function efootballInstalled(pkg = 'jp.konami.pesam'): Promise<boolean> {
+  try {
+    const { AppLauncher } = await import('@capacitor/app-launcher')
+    const r = await AppLauncher.canOpenUrl({ url: pkg })
+    return !!r.value
+  } catch {
+    return true // on ne bloque jamais si la vérification elle-même échoue
+  }
+}
