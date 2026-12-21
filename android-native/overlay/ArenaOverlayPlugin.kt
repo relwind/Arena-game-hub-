@@ -23,7 +23,7 @@ import com.getcapacitor.annotation.PermissionCallback
  * Côté JS : src/lib/overlay.ts (registerPlugin('ArenaOverlay')).
  * La bulle elle-même (fenêtre système, live, capture, chat) vit dans OverlayService,
  * qui continue de tourner même quand l'appli Arena passe en arrière-plan
- * (le joueur est dans eFootball).
+ * (le joueur est dans le jeu de la compétition, eFootball par défaut).
  */
 @CapacitorPlugin(
     name = "ArenaOverlay",
@@ -131,9 +131,12 @@ class ArenaOverlayPlugin : Plugin() {
         if (!Settings.canDrawOverlays(context)) {
             call.reject("overlay_permission_missing"); return
         }
-        // La bulle ne sert qu'à accompagner une partie eFootball : pas la peine de l'ouvrir
-        // (et de demander des permissions) si le jeu n'est même pas installé sur l'appareil.
-        if (context.packageManager.getLaunchIntentForPackage("jp.konami.pesam") == null) {
+        // La bulle ne sert qu'à accompagner une partie du jeu de la compétition (eFootball par
+        // défaut, pour les salles amicales et par rétrocompatibilité) : pas la peine de l'ouvrir
+        // (et de demander des permissions) si ce jeu n'est même pas installé sur l'appareil.
+        val gamePackage = call.getString("gamePackage", "jp.konami.pesam") ?: "jp.konami.pesam"
+        val gameLabel = call.getString("gameLabel", "eFootball") ?: "eFootball"
+        if (context.packageManager.getLaunchIntentForPackage(gamePackage) == null) {
             call.reject("efootball_not_installed"); return
         }
         val intent = Intent(context, OverlayService::class.java).apply {
@@ -148,6 +151,8 @@ class ArenaOverlayPlugin : Plugin() {
             putExtra("userId", call.getString("userId", ""))
             putExtra("displayName", call.getString("displayName", "Joueur"))
             putExtra("audioAllowed", call.getBoolean("audioAllowed", false) ?: false)
+            putExtra("gamePackage", gamePackage)
+            putExtra("gameLabel", gameLabel)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent) else context.startService(intent)
         call.resolve()
