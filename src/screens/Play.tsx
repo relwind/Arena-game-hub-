@@ -36,7 +36,7 @@ export function Play() {
         <div className="grow"><b>eFootball Mobile</b><div className="small muted">1v1 · actif sur Arena</div></div><span className="muted">›</span>
       </button>
       <div className="card small muted" style={{ marginTop: 12 }}>
-        D'autres jeux rejoindront bientôt Arena (PUBG Mobile, Free Fire, EA SPORTS FC, Call of Duty Mobile…) — <a onClick={() => nav.go('games')} style={{ color: 'var(--cyan)', cursor: 'pointer' }}>voir le catalogue des jeux</a>.
+        Les salles amicales restent pour l'instant réservées à eFootball Mobile. Les compétitions organisées existent déjà pour d'autres jeux (Call of Duty Mobile, NBA 2K, Minecraft) — <a onClick={() => nav.go('games')} style={{ color: 'var(--cyan)', cursor: 'pointer' }}>voir le catalogue des jeux</a>.
       </div>
     </section>
   )
