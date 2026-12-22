@@ -28,7 +28,11 @@ export function MatchRoom({ id }: { id: string }) {
   useEffect(() => {
     arenaBubbleStatus().then((s) => { setBubbleShown(s.shown); setBubbleLive(s.live) })
     const sub = onArenaLiveStateChanged((live) => setBubbleLive(live))
-    return () => { try { sub.remove() } catch {} }
+    // En quittant l'écran du match (retour, changement d'onglet…), la bulle n'a plus de
+    // raison de rester affichée par-dessus les autres applis : on la ferme automatiquement.
+    // Sans effet si le joueur bascule simplement vers le jeu (Arena reste en arrière-plan,
+    // ce composant ne se démonte pas dans ce cas).
+    return () => { try { sub.remove() } catch {}; stopArenaBubble().catch(() => {}) }
   }, [])
 
   const toggleBubble = async () => {
