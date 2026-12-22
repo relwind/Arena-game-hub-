@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { sb } from '../lib/supabase'
-import { useApp, useLoad, q, rpc, Top, Spin, ErrBox, errMsg, namesOf, Av } from '../lib/ui'
+import { useApp, useLoad, q, rpc, Top, Spin, ErrBox, errMsg, namesOf, Av, OnlineDot } from '../lib/ui'
 
 const ago = (d?: string) => {
   if (!d) return ''
@@ -11,7 +11,7 @@ const ago = (d?: string) => {
 }
 
 export function Messages() {
-  const { me, nav, toast } = useApp()
+  const { me, nav, toast, online } = useApp()
   const [tab, setTab] = useState('d')
   const { data, loading, reload } = useLoad(async () => {
     const mem = await q<any[]>(sb.from('channel_members').select('channel_id,last_read_at').eq('user_id', me.id))
@@ -29,7 +29,7 @@ export function Messages() {
     })
     const rows = chans.map((c) => {
       const o = others.find((x) => x.channel_id === c.id)
-      return { ...c, title: c.kind === 'dm' ? names[o?.user_id] || 'Joueur' : c.name || 'Canal', last: last[c.id], unread: unread[c.id] || 0 }
+      return { ...c, title: c.kind === 'dm' ? names[o?.user_id] || 'Joueur' : c.name || 'Canal', otherId: o?.user_id, last: last[c.id], unread: unread[c.id] || 0 }
     }).sort((a, b) => (b.last?.created_at || '').localeCompare(a.last?.created_at || ''))
     return { rows, friends }
   }, [me.id], 8000)
@@ -47,7 +47,10 @@ export function Messages() {
   const row = (r: any) => (
     <button key={r.id} className="item" onClick={() => nav.go('conv', { id: r.id, name: r.title })}>
       <Av name={r.title} size={48} />
-      <div className="grow"><b>{r.title}</b><div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.last?.body || 'Aucun message'}</div></div>
+      <div className="grow">
+        <b style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{r.title}{r.kind === 'dm' && <OnlineDot on={online?.has(r.otherId)} />}</b>
+        <div className="small muted" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{r.last?.body || 'Aucun message'}</div>
+      </div>
       <div style={{ textAlign: 'right' }}><div className="small muted">{ago(r.last?.created_at)}</div>{r.unread > 0 && <b>{r.unread}</b>}</div>
     </button>
   )
@@ -65,7 +68,11 @@ export function Messages() {
               <button className="btn ghost" onClick={() => nav.go('search')}>Rechercher un joueur</button>
               {!acc.length && <div className="card small muted">Aucun ami pour le moment.</div>}
               {acc.map((f: any) => (
-                <button key={f.user_id} className="item" onClick={() => openDm(f.user_id, f.username)}><Av name={f.username} size={48} /><div className="grow"><b>{f.username}</b><div className="small muted">Écrire un message</div></div><span className="muted">›</span></button>
+                <button key={f.user_id} className="item" onClick={() => openDm(f.user_id, f.username)}>
+                  <Av name={f.username} size={48} />
+                  <div className="grow"><b style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>{f.username}<OnlineDot on={online?.has(f.user_id)} /></b><div className="small muted">Écrire un message</div></div>
+                  <span className="muted">›</span>
+                </button>
               ))}
             </>
           )}
@@ -82,15 +89,16 @@ export function Messages() {
 }
 
 export function Conv({ id, name }: { id: string; name: string }) {
-  const { me, toast } = useApp()
+  const { me, toast, online } = useApp()
   const [txt, setTxt] = useState('')
   const [err, setErr] = useState('')
   const end = useRef<HTMLDivElement>(null)
   const { data, loading, reload } = useLoad(async () => {
     const ms = await q<any[]>(sb.from('messages').select('id,user_id,body,created_at').eq('channel_id', id).is('deleted_at', null).order('created_at', { ascending: false }).limit(80))
     const names = await namesOf(ms.map((m) => m.user_id))
+    const other = await q<any[]>(sb.from('channel_members').select('user_id').eq('channel_id', id).neq('user_id', me.id))
     sb.from('channel_members').update({ last_read_at: new Date().toISOString() }).eq('channel_id', id).eq('user_id', me.id).then(() => {})
-    return { ms: ms.reverse(), names }
+    return { ms: ms.reverse(), names, otherId: other[0]?.user_id as string | undefined }
   }, [id], 4000)
   useEffect(() => { end.current?.scrollIntoView() }, [data?.ms.length])
   const send = async (e: React.FormEvent) => {
@@ -99,9 +107,12 @@ export function Conv({ id, name }: { id: string; name: string }) {
     setErr('')
     try { await rpc('send_message', { _channel: id, _body: txt.trim() }); setTxt(''); await reload() } catch (x: any) { setErr(errMsg(x)); toast(errMsg(x)) }
   }
+  const title = data?.otherId
+    ? <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>{name || 'Discussion'}<OnlineDot on={online?.has(data.otherId)} /></span>
+    : (name || 'Discussion')
   return (
     <section className="screen">
-      <Top title={name || 'Discussion'} />
+      <Top title={title as any} />
       <div className="card stack">
         <div className="chat" style={{ maxHeight: '55vh', minHeight: 200 }}>
           {loading && !data ? <Spin /> : !data?.ms.length ? <div className="small muted">Aucun message. Dis bonjour !</div> : data.ms.map((m: any) => (
