@@ -23,7 +23,7 @@ export function Play() {
         )}
         <button className="item" style={{ borderColor: 'var(--blue)' }} onClick={() => nav.go('rcreate')}>
           <div className="tile" style={{ background: 'var(--blue)' }}>+</div>
-          <div className="grow"><b>Créer une salle</b><div className="small muted">Joue avec un ami, en privé</div></div><span className="muted">›</span>
+          <div className="grow"><b>Créer une salle</b><div className="small muted">Joue avec un ami, en privé — ou seul</div></div><span className="muted">›</span>
         </button>
         <button className="item" onClick={() => nav.go('rjoin')}>
           <div className="tile" style={{ background: 'var(--panel2)' }}>#</div>
@@ -44,6 +44,7 @@ export function Play() {
 
 export function RoomCreate() {
   const { me, nav, toast } = useApp()
+  const [solo, setSolo] = useState(false)
   const [rules, setRules] = useState('')
   const [live, setLive] = useState('all')
   const [inv, setInv] = useState<string[]>([])
@@ -58,9 +59,21 @@ export function RoomCreate() {
   const go = async () => {
     setBusy(true); setErr('')
     try {
-      const r = await rpc('create_friendly_room', { _mode: '1v1', _rules: rules.trim() || null, _live_audience: live, _invite: inv })
+      const r = await rpc('create_friendly_room', { _mode: solo ? 'solo' : '1v1', _rules: rules.trim() || null, _live_audience: live, _invite: solo ? [] : inv })
+      const roomId = rid(r)
+      if (!solo && inv.length) {
+        try {
+          const room = await q<any>(sb.from('rooms').select('code').eq('id', roomId).single())
+          for (const fid of inv) {
+            try {
+              const cid = await rpc('open_dm', { _other: fid })
+              await rpc('send_message', { _channel: cid, _body: `Je t'invite dans ma salle eFootball sur Arena : code ${room.code}` })
+            } catch { /* un ami en particulier n'a pas pu recevoir le message, on continue */ }
+          }
+        } catch { /* l'envoi des messages est secondaire : on n'empêche pas la création de la salle */ }
+      }
       toast('Salle créée')
-      nav.replace('room', { id: rid(r) })
+      nav.replace('room', { id: roomId })
     } catch (e: any) { setErr(errMsg(e)); setBusy(false); reloadMine() }
   }
   const leaveMine = async () => {
@@ -87,18 +100,30 @@ export function RoomCreate() {
         </div>
       )}
       <div className="stack">
-        <div><div className="small muted" style={{ marginBottom: 6 }}>Jeu</div><div className="in">eFootball · 1v1</div></div>
         <div>
-          <div className="small muted" style={{ marginBottom: 6 }}>Inviter des amis</div>
-          {!friends ? <div className="small muted">…</div> : !fr.length ? <div className="small muted">Aucun ami pour le moment. Ajoute-en via Recherche.</div> : (
-            <div className="chips">
-              {fr.map((f: any) => (
-                <button key={f.user_id} className={'chip' + (inv.includes(f.user_id) ? ' on' : '')}
-                  onClick={() => setInv((x) => (x.includes(f.user_id) ? x.filter((i) => i !== f.user_id) : [...x, f.user_id]))}>{f.username}</button>
-              ))}
-            </div>
-          )}
+          <div className="small muted" style={{ marginBottom: 6 }}>Jeu</div>
+          <div className="in">eFootball · {solo ? 'Solo' : '1v1'}</div>
         </div>
+        <div>
+          <div className="small muted" style={{ marginBottom: 6 }}>Avec qui ?</div>
+          {seg([['1v1', 'Contre un adversaire'], ['solo', 'Seul (pas besoin d\'adversaire)']], solo ? 'solo' : '1v1', (v) => setSolo(v === 'solo'))}
+        </div>
+        {solo ? (
+          <div className="card small muted">Mode solo : la salle démarre dès que tu es prêt, pas besoin d'inviter ou d'attendre quelqu'un.</div>
+        ) : (
+          <div>
+            <div className="small muted" style={{ marginBottom: 6 }}>Inviter des amis</div>
+            {!friends ? <div className="small muted">…</div> : !fr.length ? <div className="small muted">Aucun ami pour le moment. Ajoute-en via Recherche.</div> : (
+              <div className="chips">
+                {fr.map((f: any) => (
+                  <button key={f.user_id} className={'chip' + (inv.includes(f.user_id) ? ' on' : '')}
+                    onClick={() => setInv((x) => (x.includes(f.user_id) ? x.filter((i) => i !== f.user_id) : [...x, f.user_id]))}>{f.username}</button>
+                ))}
+              </div>
+            )}
+            {!!inv.length && <div className="small muted" style={{ marginTop: 6 }}>Le code de la salle sera envoyé automatiquement dans leur messagerie dès la création.</div>}
+          </div>
+        )}
         <div>
           <div className="small muted" style={{ marginBottom: 6 }}>Règles (facultatif)</div>
           <input className="in" maxLength={120} value={rules} onChange={(e) => setRules(e.target.value)} placeholder="Ex : 10 min par mi-temps, pas de pause" />
@@ -179,8 +204,10 @@ export function Room({ id }: { id: string }) {
         <div className="grow"><div className="small muted">Code de la salle</div><b style={{ fontSize: 22, letterSpacing: 1 }}>{room.code}</b></div>
         <button className="btn ghost" style={{ width: 'auto', padding: '8px 14px' }} onClick={copy}>Copier</button>
       </div>
-      <button className="btn ghost" style={{ marginBottom: 8 }} onClick={share}>Envoyer le code à un ami</button>
-      <div className="small muted" style={{ marginBottom: 12 }}>Donne ce code à ton adversaire. Quand tout le monde est prêt, l'hôte démarre la partie.</div>
+      {cap > 1 && <button className="btn ghost" style={{ marginBottom: 8 }} onClick={share}>Envoyer le code à un ami</button>}
+      <div className="small muted" style={{ marginBottom: 12 }}>
+        {cap > 1 ? "Donne ce code à ton adversaire. Quand tout le monde est prêt, l'hôte démarre la partie." : "Tu joues seul : démarre la partie dès que tu es prêt."}
+      </div>
       <div className="stack">
         {Array.from({ length: cap }).map((_, i) => {
           const p = pl[i]
@@ -279,8 +306,8 @@ export function RoomPlay({ id }: { id: string }) {
       <div className="pitch" style={{ marginBottom: 12 }}>
         <div className="row" style={{ justifyContent: 'center', gap: 18 }}>
           <Av name={me.profile?.username} size={50} />
-          <b style={{ fontSize: 22 }}>VS</b>
-          <Av name={names[opp[0]?.user_id]} size={50} />
+          {opp.length > 0 && <b style={{ fontSize: 22 }}>VS</b>}
+          {opp.length > 0 && <Av name={names[opp[0]?.user_id]} size={50} />}
         </div>
       </div>
       {!closed && (overlayAvailable() ? (
@@ -299,16 +326,20 @@ export function RoomPlay({ id }: { id: string }) {
         <div className="small muted" style={{ marginBottom: 10 }}>🫧 La bulle flottante n'est disponible que dans l'application Android installée (pas dans un navigateur).</div>
       ))}
       {!closed && <button className="btn ghost" style={{ marginBottom: 10 }} onClick={() => openEfootball(toast)}>Ouvrir le jeu directement</button>}
-      <div className="card small muted" style={{ marginBottom: 10 }}>Joue ta partie dans eFootball avec le code de salle, puis reviens ici pour la terminer.</div>
-      <div className="stack">
-        {opp.map((p) => (
-          <div key={p.user_id} className="item" style={{ cursor: 'default' }}>
-            <Av name={names[p.user_id]} size={44} />
-            <div className="grow"><b>{names[p.user_id]}</b><div className="small muted">Identifiant Arena</div></div>
-            <b className="arena-id">{aid(p.user_id) || '—'}</b>
-          </div>
-        ))}
+      <div className="card small muted" style={{ marginBottom: 10 }}>
+        {opp.length > 0 ? 'Joue ta partie dans eFootball avec le code de salle, puis reviens ici pour la terminer.' : 'Joue ta partie solo dans eFootball, puis reviens ici pour la terminer.'}
       </div>
+      {opp.length > 0 && (
+        <div className="stack">
+          {opp.map((p) => (
+            <div key={p.user_id} className="item" style={{ cursor: 'default' }}>
+              <Av name={names[p.user_id]} size={44} />
+              <div className="grow"><b>{names[p.user_id]}</b><div className="small muted">Identifiant Arena</div></div>
+              <b className="arena-id">{aid(p.user_id) || '—'}</b>
+            </div>
+          ))}
+        </div>
+      )}
       <ErrBox text={err} />
       {!closed ? (
         room.host_id === me.id
