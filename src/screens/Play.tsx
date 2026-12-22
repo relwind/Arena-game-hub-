@@ -254,7 +254,12 @@ export function RoomPlay({ id }: { id: string }) {
   useEffect(() => {
     arenaBubbleStatus().then((s) => { setBubbleShown(s.shown); setBubbleLive(s.live) })
     const sub = onArenaLiveStateChanged((live) => setBubbleLive(live))
-    return () => { try { sub.remove() } catch {} }
+    // En quittant cet écran (retour, changement d'onglet…), la bulle n'a plus de raison de
+    // rester affichée par-dessus les autres applis : on la ferme automatiquement, plutôt que
+    // de forcer le joueur à penser à cliquer « Fermer la bulle » avant de partir. N'a aucun
+    // effet si le joueur bascule simplement vers eFootball (l'app Arena reste ouverte en
+    // arrière-plan dans ce cas, ce composant ne se démonte pas).
+    return () => { try { sub.remove() } catch {}; stopArenaBubble().catch(() => {}) }
   }, [])
 
   const toggleBubble = async () => {
@@ -299,7 +304,15 @@ export function RoomPlay({ id }: { id: string }) {
   const opp = pl.filter((p) => p.user_id !== me.id)
   const closed = room.status === 'closed'
   const aid = (u: string) => idents.find((i: any) => i.user_id === u)?.arena_id
-  const exit = async () => { try { await rpc('leave_room', { _room: id }) } catch { /* */ } nav.tab('play') }
+  // Terminer ou quitter la partie ferme aussi la bulle tout de suite (sans attendre le
+  // démontage de l'écran) : sinon elle restait visible par-dessus eFootball alors que la
+  // partie côté Arena était déjà finie, ce qui n'a plus de sens pour le joueur.
+  const exit = async () => {
+    try { await rpc('leave_room', { _room: id }) } catch { /* */ }
+    await stopArenaBubble().catch(() => {})
+    setBubbleShown(false); setBubbleLive(false)
+    nav.tab('play')
+  }
   return (
     <section className="screen">
       <Top title={closed ? 'Partie terminée' : 'En cours de partie'} back={false} right={!closed && <span className="badge b-live">● LIVE</span>} />
@@ -343,7 +356,7 @@ export function RoomPlay({ id }: { id: string }) {
       <ErrBox text={err} />
       {!closed ? (
         room.host_id === me.id
-          ? <button className="btn gold" style={{ marginTop: 14 }} disabled={busy} onClick={() => act(() => rpc('end_room', { _room: id }))}>Terminer la partie</button>
+          ? <button className="btn gold" style={{ marginTop: 14 }} disabled={busy} onClick={() => act(async () => { await rpc('end_room', { _room: id }); await stopArenaBubble().catch(() => {}); setBubbleShown(false); setBubbleLive(false) })}>Terminer la partie</button>
           : <div className="card small muted" style={{ marginTop: 14 }}>L'hôte termine la partie une fois le match joué.</div>
       ) : (
         <div className="stack" style={{ marginTop: 14 }}>
