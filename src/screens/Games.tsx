@@ -98,6 +98,10 @@ const CAT_ICON: Record<string, string> = {
   Sport: 'M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M3 12h18',
 }
 
+const MODE_LABEL: Record<string, string> = {
+  '1v1': '1 contre 1', '2v2': '2 contre 2', squad: 'équipe contre équipe', solo: 'solo', team: 'équipes',
+}
+
 export function GameCatalog() {
   const { nav } = useApp()
   const { data, loading, err } = useLoad(async () => q<any[]>(sb.from('games').select('id,name,category,accent_color,logo_url,active').eq('active', true).order('sort_order')), [])
@@ -129,9 +133,23 @@ export function GameCatalog() {
 }
 
 export function GameDetail({ id }: { id: string }) {
-  const { data, loading, err } = useLoad(async () => q<any>(sb.from('games').select('id,name,category,accent_color,logo_url,active').eq('id', id).single()), [id])
+  const { data, loading, err } = useLoad(async () => q<any>(sb.from('games').select('id,name,category,accent_color,logo_url,active,modes').eq('id', id).single()), [id])
   if (loading && !data) return <section className="screen"><Top title="Jeu" /><Spin /></section>
   if (!data) return <section className="screen"><Top title="Jeu" /><ErrBox text={err || 'Jeu introuvable.'} /></section>
+  const modes: string[] = Array.isArray(data.modes) ? data.modes : []
+  const modesTxt = modes.map((m) => MODE_LABEL[m] || m).join(', ')
+  // Le texte dépend du vrai statut du jeu : un jeu actif a déjà des compétitions jouables
+  // (eFootball a en plus les salles amicales entre amis), un jeu inactif ne l'a pas encore.
+  // Avant ce correctif, un seul texte générique ("arrivent bientôt") s'affichait pour tous
+  // les jeux sans exception, y compris eFootball dont les compétitions marchent déjà.
+  let statusTxt: string
+  if (!data.active) {
+    statusTxt = `Les compétitions, salles et classements pour ${data.name} arrivent bientôt sur Arena.`
+  } else if (data.id === 'efb') {
+    statusTxt = `${data.name} est jouable sur Arena en compétition organisée (${modesTxt}) et en salle amicale entre amis.`
+  } else {
+    statusTxt = `${data.name} est jouable sur Arena en compétition organisée (${modesTxt}). Les salles amicales entre amis ne sont pas encore proposées pour ce jeu.`
+  }
   return (
     <section className="screen">
       <Top title={data.name} />
@@ -139,9 +157,7 @@ export function GameDetail({ id }: { id: string }) {
         <GameBadge game={data} size={64} />
         <div className="grow"><b style={{ fontSize: 17 }}>{data.name}</b><div className="small muted">{data.category}</div></div>
       </div>
-      <div className="card small muted">
-        Les compétitions, salles et classements pour {data.name} arrivent bientôt sur Arena. Pour l'instant, Arena se concentre sur eFootball Mobile en 1v1.
-      </div>
+      <div className="card small muted">{statusTxt}</div>
     </section>
   )
 }
