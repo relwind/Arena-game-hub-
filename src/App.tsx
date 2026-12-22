@@ -42,6 +42,7 @@ export default function App() {
   const [stack, setStack] = useState<Route[]>([{ name: 'splash' }])
   const [toastTxt, setToastTxt] = useState('')
   const toastT = useRef<any>(null)
+  const [online, setOnline] = useState<Set<string>>(new Set())
 
   const toast = useCallback((t: string) => {
     setToastTxt(t)
@@ -94,6 +95,23 @@ export default function App() {
       setStack((s) => (['splash', 'login', 'signup', 'verify'].includes(s[s.length - 1].name) ? s : [{ name: 'splash' }]))
     }
   }, [session, loadMe])
+
+  // Présence en ligne : pendant que le joueur a l'app ouverte, on "s'annonce" sur un canal
+  // Supabase Realtime partagé par tout le monde ; dès que l'app se ferme ou perd la connexion,
+  // on disparaît automatiquement de la liste (pas besoin de le gérer soi-même). "En ligne"
+  // veut donc dire ici "a l'app ouverte maintenant", pas "vu récemment".
+  useEffect(() => {
+    if (!me?.id) return
+    const channel = sb.channel('online', { config: { presence: { key: me.id } } })
+    channel
+      .on('presence', { event: 'sync' }, () => {
+        setOnline(new Set(Object.keys(channel.presenceState())))
+      })
+      .subscribe((status: string) => {
+        if (status === 'SUBSCRIBED') channel.track({ online_at: new Date().toISOString() })
+      })
+    return () => { sb.removeChannel(channel) }
+  }, [me?.id])
 
   const nav = {
     go: (name: string, p?: any) => setStack((s) => [...s, { name, p }]),
@@ -156,7 +174,7 @@ export default function App() {
   const cur = stack[stack.length - 1]
   const showTabs = !!session && !!me && me.onboarded && !['rplay', 'valid'].includes(cur.name)
   const section = TAB_NAMES.includes(cur.name) ? cur.name : SECTION[cur.name] || 'home'
-  const ctx = { nav, me, toast, refreshMe: () => (session ? loadMe(session.user.id) : Promise.resolve()) }
+  const ctx = { nav, me, toast, online, refreshMe: () => (session ? loadMe(session.user.id) : Promise.resolve()) }
 
   let view: React.ReactNode
   const key = stack.length + cur.name + JSON.stringify(cur.p || {})
