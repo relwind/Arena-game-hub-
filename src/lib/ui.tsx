@@ -194,6 +194,23 @@ export function Av({ name, size = 40, url }: { name?: string; size?: number; url
   )
 }
 
+// Petit point de présence (en ligne / hors ligne) utilisé dans la messagerie : vert si
+// l'utilisateur a l'app ouverte en ce moment (suivi via Supabase Realtime Presence dans
+// App.tsx), gris sinon. Ne prétend pas savoir "vu il y a X minutes", juste "ouvert maintenant".
+export function OnlineDot({ on, size = 10 }: { on: boolean; size?: number }) {
+  return (
+    <span
+      title={on ? 'En ligne' : 'Hors ligne'}
+      style={{
+        display: 'inline-block', width: size, height: size, borderRadius: '50%',
+        background: on ? '#2ecc71' : 'var(--line)',
+        boxShadow: on ? '0 0 0 2px rgba(46,204,113,.25)' : 'none',
+        flex: 'none',
+      }}
+    />
+  )
+}
+
 export async function openEfootball(toast: (t: string) => void, pkg = 'jp.konami.pesam', label = 'eFootball') {
   try {
     const { AppLauncher } = await import('@capacitor/app-launcher')
