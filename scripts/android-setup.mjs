@@ -192,6 +192,26 @@ if (!mainActivity.includes('ArenaOverlayPlugin')) {
   fs.writeFileSync(mainActivityPath, patched)
 }
 
+// --- Connexion Google (lien de retour après l'authentification OAuth) ------
+// Supabase redirige vers ce schéma personnalisé une fois la connexion Google terminée dans le
+// navigateur système (voir signInWithGoogle, src/lib/supabase.ts). Sans cet intent-filter sur
+// la première <activity> du manifeste généré (MainActivity, toujours en tête dans le modèle
+// Capacitor), Android ne saurait pas que ce lien doit rouvrir Arena.
+let man3 = fs.readFileSync(manPath, 'utf8')
+if (!man3.includes('login-callback')) {
+  man3 = man3.replace(
+    '</activity>',
+    `        <intent-filter>\n` +
+    `            <action android:name="android.intent.action.VIEW" />\n` +
+    `            <category android:name="android.intent.category.DEFAULT" />\n` +
+    `            <category android:name="android.intent.category.BROWSABLE" />\n` +
+    `            <data android:scheme="app.arena.gamehub" android:host="login-callback" />\n` +
+    `        </intent-filter>\n` +
+    `    </activity>`
+  )
+  fs.writeFileSync(manPath, man3)
+}
+
 // Le wrapper Gradle généré par Capacitor a un délai réseau par défaut trop
 // court (10 s) pour télécharger la distribution complète sur le réseau du
 // CI, ce qui provoque des échecs de build aléatoires (timeout). On utilise
@@ -202,4 +222,4 @@ wrapper = wrapper.replace(/-all\.zip/, '-bin.zip')
 if (!wrapper.includes('networkTimeout')) wrapper += 'networkTimeout=120000\n'
 fs.writeFileSync(wrapperPath, wrapper)
 
-console.log('Identité Arena appliquée, bulle flottante installée.')
+console.log('Identité Arena appliquée, bulle flottante installée, connexion Google câblée.')
