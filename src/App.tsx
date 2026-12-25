@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { App as CapApp } from '@capacitor/app'
+import { Browser } from '@capacitor/browser'
 import { startPush, onPushNotificationTapped } from './lib/push'
 import { onArenaEndRequested, onArenaLiveProjectionNeeded, retryArenaLiveAfterProjectionPrompt } from './lib/overlay'
-import { sb } from './lib/supabase'
+import { sb, GOOGLE_REDIRECT } from './lib/supabase'
 import { Ctx, Route, Spin, q } from './lib/ui'
 import { useT } from './lib/i18n'
-import { Splash, Login, Signup, Verify, OnbProfile, OnbPrefs, Valid } from './screens/Auth'
+import { Splash, Login, Signup, Verify, OnbAge, OnbProfile, OnbPrefs, Valid } from './screens/Auth'
 import { Home } from './screens/Home'
 import { Comps, CompDetail, CompCreate, MyComps } from './screens/Comps'
 import { MatchRoom, MyMatches } from './screens/Match'
@@ -55,7 +56,7 @@ export default function App() {
       sb.from('profiles').select('id,username,country,is_minor,bio,avatar_url').eq('id', uid).maybeSingle(),
       sb.from('player_identity').select('arena_id,efootball_name').eq('user_id', uid).maybeSingle(),
       sb.from('user_roles').select('role').eq('user_id', uid),
-      sb.from('profile_private').select('onboarded').eq('user_id', uid).maybeSingle(),
+      sb.from('profile_private').select('onboarded,birth_date').eq('user_id', uid).maybeSingle(),
     ])
     const pending = localStorage.getItem('arena_country')
     if (pending && pr.data && !pr.data.country) {
@@ -69,6 +70,9 @@ export default function App() {
       ident: id.data,
       roles: (ro.data || []).map((r: any) => r.role),
       onboarded: pp.data ? !!pp.data.onboarded : true,
+      // Absente uniquement pour un compte créé par connexion Google (voir handle_new_user) :
+      // l'app force alors OnbAge avant tout, voir plus bas.
+      birthDate: pp.data?.birth_date || null,
     })
   }, [])
 
@@ -95,6 +99,22 @@ export default function App() {
       setStack((s) => (['splash', 'login', 'signup', 'verify'].includes(s[s.length - 1].name) ? s : [{ name: 'splash' }]))
     }
   }, [session, loadMe])
+
+  // Connexion Google : le navigateur système (ouvert par signInWithGoogle) revient ici via le
+  // lien personnalisé GOOGLE_REDIRECT une fois Google (puis Supabase) redirigés. On termine
+  // l'échange ; sb.auth.onAuthStateChange (ci-dessus) prend ensuite le relais normalement, comme
+  // pour toute autre connexion.
+  useEffect(() => {
+    const h = CapApp.addListener('appUrlOpen', ({ url }: { url: string }) => {
+      if (!url || !url.startsWith(GOOGLE_REDIRECT)) return
+      sb.auth.exchangeCodeForSession(url).catch(() => {
+        toast("La connexion Google a échoué, réessaie.")
+      }).finally(() => {
+        Browser.close().catch(() => {})
+      })
+    })
+    return () => { h.then((x) => x.remove()) }
+  }, [toast])
 
   // Présence en ligne : pendant que le joueur a l'app ouverte, on "s'annonce" sur un canal
   // Supabase Realtime partagé par tout le monde ; dès que l'app se ferme ou perd la connexion,
@@ -182,6 +202,10 @@ export default function App() {
     view = cur.name === 'login' ? <Login /> : cur.name === 'forgot' ? <Forgot /> : cur.name === 'signup' ? <Signup /> : cur.name === 'verify' ? <Verify p={cur.p} /> : <Splash />
   } else if (!me) {
     view = <Spin />
+  } else if (!me.onboarded && !me.birthDate && !['onb3', 'onb4', 'valid'].includes(cur.name)) {
+    // Uniquement pour un compte créé par connexion Google (voir handle_new_user et loadMe
+    // ci-dessus) : aucune date de naissance enregistrée tant qu'elle n'est pas confirmée ici.
+    view = <OnbAge />
   } else if (!me.onboarded && !['onb3', 'onb4', 'valid'].includes(cur.name)) {
     view = <OnbProfile />
   } else {
