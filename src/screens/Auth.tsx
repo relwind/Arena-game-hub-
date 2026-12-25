@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { sb } from '../lib/supabase'
+import { sb, signInWithGoogle } from '../lib/supabase'
 import { AvatarPicker } from '../lib/img'
 import { Logo, HudRing, Top, ErrBox, errMsg, useApp, age, rpc, Av } from '../lib/ui'
 
@@ -28,6 +28,7 @@ export function Login() {
   const [pw, setPw] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [gbusy, setGbusy] = useState(false)
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -38,6 +39,11 @@ export function Login() {
     setBusy(false)
     if (error) setErr(errMsg(error))
   }
+  const google = async () => {
+    setErr(''); setGbusy(true)
+    try { await signInWithGoogle() } catch (x: any) { setErr(errMsg(x)) }
+    setGbusy(false)
+  }
   return (
     <section className="screen">
       <div className="top"><h2>Bienvenue sur Arena !</h2></div>
@@ -47,6 +53,8 @@ export function Login() {
         <label className="f">Mot de passe<input className="in" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} /></label>
         <ErrBox text={err} />
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Connexion…' : 'Connexion'}</button>
+        <div className="row small muted" style={{ justifyContent: 'center', gap: 8, margin: '2px 0' }}><span>— ou —</span></div>
+        <button className="btn ghost" type="button" disabled={gbusy} onClick={google}>{gbusy ? 'Ouverture…' : 'Continuer avec Google'}</button>
         <button className="btn ghost" type="button" onClick={() => nav.go('signup')}>Créer un compte</button>
         <button type="button" className="small" onClick={() => nav.go('forgot')} style={{ background: 'none', border: 0, color: 'var(--cyan)' }}>Mot de passe oublié ?</button>
       </form>
@@ -189,6 +197,55 @@ export function Verify({ p }: { p: any }) {
         <button className="btn" type="submit" disabled={busy || code.length !== 6}>{busy ? 'Vérification…' : 'Valider'}</button>
         <button className="btn ghost" type="button" disabled={wait > 0} onClick={resend}>{wait > 0 ? `Renvoyer le code (${wait} s)` : 'Renvoyer le code'}</button>
         <button type="button" className="small" onClick={() => nav.replace('login')} style={{ background: 'none', border: 0, color: 'var(--cyan)' }}>Retour à la connexion</button>
+      </form>
+    </section>
+  )
+}
+
+/**
+ * Connexion Google : contrairement au formulaire d'inscription classique, Google ne fournit
+ * aucune date de naissance. Pour ne pas affaiblir le contrôle d'âge (16 ans minimum, imposé
+ * côté serveur), ce compte est traité comme mineur par défaut (voir handle_new_user) et App.tsx
+ * force cet écran, avant tout accès au reste d'Arena, tant que set_birth_date n'a pas réussi.
+ */
+export function OnbAge() {
+  const { refreshMe } = useApp()
+  const [dob, setDob] = useState('')
+  const [ci, setCi] = useState(0)
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  const c = COUNTRIES[ci]
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setErr('')
+    if (!dob) return setErr('Entre ta date de naissance.')
+    if (age(dob) < 16) return setErr('Arena est réservé aux personnes de 16 ans et plus.')
+    setBusy(true)
+    try {
+      await rpc('set_birth_date', { _birth_date: dob })
+      if (c.n) {
+        const { data } = await sb.auth.getUser()
+        if (data.user) await sb.from('profiles').update({ country: c.n }).eq('id', data.user.id)
+      }
+      await refreshMe()
+    } catch (x: any) {
+      setErr(errMsg(x))
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="screen">
+      <div className="top"><h2>Encore une étape</h2></div>
+      <p className="muted" style={{ marginTop: -8 }}>Arena est réservé aux personnes de 16 ans et plus : confirme ta date de naissance pour continuer.</p>
+      <form className="stack" onSubmit={submit} noValidate>
+        <label className="f">Date de naissance (16 ans minimum)<input className="in" type="date" value={dob} onChange={(e) => setDob(e.target.value)} /></label>
+        <label className="f">Pays
+          <select className="in" value={ci} onChange={(e) => setCi(Number(e.target.value))}>
+            {COUNTRIES.map((x, i) => <option key={x.n} value={i}>{x.f}  {x.n}</option>)}
+          </select>
+        </label>
+        <ErrBox text={err} />
+        <button className="btn" type="submit" disabled={busy}>{busy ? 'Validation…' : 'Continuer'}</button>
       </form>
     </section>
   )
