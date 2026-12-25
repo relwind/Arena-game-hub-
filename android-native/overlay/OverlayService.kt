@@ -11,8 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
-import android.media.projection.MediaProjection
-import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -34,6 +32,7 @@ import io.livekit.android.LiveKit
 import io.livekit.android.audio.ScreenAudioCapturer
 import io.livekit.android.room.Room
 import io.livekit.android.room.track.LocalAudioTrack
+import io.livekit.android.room.track.LocalVideoTrack
 import io.livekit.android.room.track.Track
 import io.livekit.android.room.track.screencapture.ScreenCaptureParams
 import kotlinx.coroutines.CoroutineScope
@@ -49,9 +48,13 @@ import java.util.Date
  * réelle vers LiveKit Cloud, avec son du jeu en option), et une petite fenêtre de discussion.
  * Tourne en foreground service pour ne pas être tué par le système pendant que le joueur joue.
  *
- * NB : un seul jeton de MediaProjection ne peut démarrer qu'une seule capture d'écran
- * (depuis Android 14). C'est LiveKit (dans connectLiveKit) qui la démarre pour publier
- * la vidéo ; rien d'autre ici ne doit créer de second VirtualDisplay sur ce jeton.
+ * NB : un seul jeton de MediaProjection ne peut démarrer qu'une seule capture d'écran (depuis
+ * Android 14), et il ne peut même être échangé contre un objet MediaProjection (via
+ * getMediaProjection()) qu'UNE SEULE fois pour toute sa durée de vie — un second appel à
+ * getMediaProjection() avec le même Intent fait déjà planter la capture, même si ce second appel
+ * ne crée lui-même aucun VirtualDisplay. C'est pourquoi ce service ne doit JAMAIS appeler
+ * MediaProjectionManager.getMediaProjection() lui-même : c'est LiveKit (dans connectLiveKit, via
+ * ScreenCaptureParams) qui doit rester l'unique appelant avec ce jeton.
  */
 class OverlayService : Service() {
 
@@ -104,8 +107,6 @@ class OverlayService : Service() {
     // rétrocompatibilité si le JS n'envoie rien) — voir ArenaOverlayPlugin.showBubble.
     private var gamePackage: String = "jp.konami.pesam"
     private var gameLabel: String = "eFootball"
-
-    private var mediaProjection: MediaProjection? = null
 
     // Diffusion vidéo réelle vers LiveKit Cloud.
     private var liveKitRoom: Room? = null
@@ -632,19 +633,14 @@ class OverlayService : Service() {
             // Un jeton de MediaProjection est à usage unique pour toute sa durée de vie : on le
             // marque consommé ICI, avant même de savoir si la capture réussit, car Android ne
             // permet de toute façon plus aucune nouvelle tentative avec ce même jeton ensuite.
+            //
+            // IMPORTANT : on n'appelle PAS MediaProjectionManager.getMediaProjection(resultCode,
+            // data) ici. Depuis Android 14, passer ce même Intent à getMediaProjection() une
+            // deuxième fois (même juste pour enregistrer un callback, sans créer de
+            // VirtualDisplay) fait échouer la capture réelle avec "Cannot start already started
+            // MediaProjection" au moment où LiveKit la démarre dans connectLiveKit(). LiveKit
+            // doit rester l'unique appelant de getMediaProjection() avec ce jeton.
             projectionTokenUsed = true
-            val mgr = getSystemService(Context.MEDIA_PROJECTION_SERVICE) as MediaProjectionManager
-            val projection = mgr.getMediaProjection(resultCode, data)
-            mediaProjection = projection
-            // Obligatoire depuis Android 14 : un callback doit être enregistré avant toute
-            // utilisation de la projection (sinon exception à la création du VirtualDisplay).
-            projection.registerCallback(object : MediaProjection.Callback() {
-                override fun onStop() { if (isLive) stopLive() }
-            }, handler)
-            // Pas de VirtualDisplay/ImageReader créés ici : depuis Android 14, un jeton de
-            // MediaProjection ne peut démarrer qu'une seule capture d'écran. connectLiveKit()
-            // ci-dessous en démarre une (pour la diffusion vidéo) ; en créer une seconde ici
-            // provoquait "Cannot start already started MediaProjection" à chaque live.
             isLive = true
             bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg_live)
             toast("Live démarré")
@@ -701,7 +697,14 @@ class OverlayService : Service() {
                     val r = LiveKit.create(applicationContext)
                     liveKitRoom = r
                     r.connect(url, tok)
-                    r.localParticipant.setScreenShareEnabled(true, ScreenCaptureParams(projectionData))
+                    // C'est ICI, et seulement ici, que getMediaProjection() est appelé avec ce
+                    // jeton (en interne par LiveKit) — voir la note en tête de fichier. Le
+                    // callback onStop remplace l'enregistrement qu'on faisait nous-mêmes avant
+                    // sur notre propre MediaProjection.
+                    r.localParticipant.setScreenShareEnabled(
+                        true,
+                        ScreenCaptureParams(projectionData, onStop = { if (isLive) handler.post { stopLive() } })
+                    )
                     if (audioAllowed) startLiveAudio(r)
                     toast("Diffusion vidéo en direct active.")
                 } catch (e: Exception) {
@@ -716,15 +719,19 @@ class OverlayService : Service() {
      * sur une piste audio LiveKit. Entièrement facultatif : toute erreur ici laisse
      * simplement le live continuer en vidéo seule, sans faire planter le reste.
      * Nécessite RECORD_AUDIO (déjà vérifié côté JS avant d'arriver ici) et l'API 29+.
+     *
+     * On ne demande pas notre propre MediaProjection ici (voir la note en tête de fichier) :
+     * ScreenAudioCapturer.createFromScreenShareTrack() récupère celle que LiveKit a déjà créée
+     * sur la piste de partage d'écran qu'on vient de publier dans connectLiveKit().
      */
     private suspend fun startLiveAudio(r: Room) {
         try {
-            val mp = mediaProjection ?: return
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
             val micOk = r.localParticipant.setMicrophoneEnabled(true)
             val track = r.localParticipant.getTrackPublication(Track.Source.MICROPHONE)?.track as? LocalAudioTrack
-            if (micOk && track != null) {
-                val capturer = ScreenAudioCapturer(mp)
+            val screenTrack = r.localParticipant.getTrackPublication(Track.Source.SCREEN_SHARE)?.track as? LocalVideoTrack
+            if (micOk && track != null && screenTrack != null) {
+                val capturer = ScreenAudioCapturer.createFromScreenShareTrack(screenTrack) ?: return
                 track.setAudioBufferCallback(capturer)
                 screenAudioCapturer = capturer
                 micAudioTrack = track
@@ -756,8 +763,6 @@ class OverlayService : Service() {
 
     private fun stopLive() {
         isLive = false
-        try { mediaProjection?.stop() } catch (_: Exception) {}
-        mediaProjection = null
         disconnectLiveKit()
         bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg)
         toast("Live arrêté")
