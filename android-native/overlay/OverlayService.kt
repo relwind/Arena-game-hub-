@@ -11,10 +11,13 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
+import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.os.PowerManager
+import android.provider.Settings
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -30,6 +33,7 @@ import app.arena.gamehub.R
 import com.getcapacitor.JSObject
 import io.livekit.android.LiveKit
 import io.livekit.android.audio.ScreenAudioCapturer
+import io.livekit.android.events.RoomEvent
 import io.livekit.android.room.Room
 import io.livekit.android.room.track.LocalAudioTrack
 import io.livekit.android.room.track.LocalVideoTrack
@@ -54,7 +58,10 @@ import java.util.Date
  * getMediaProjection() avec le même Intent fait déjà planter la capture, même si ce second appel
  * ne crée lui-même aucun VirtualDisplay. C'est pourquoi ce service ne doit JAMAIS appeler
  * MediaProjectionManager.getMediaProjection() lui-même : c'est LiveKit (dans connectLiveKit, via
- * ScreenCaptureParams) qui doit rester l'unique appelant avec ce jeton.
+ * ScreenCaptureParams) qui doit rester l'unique appelant avec ce jeton — et on ne marque ce
+ * jeton consommé (projectionTokenUsed) qu'au moment précis où on le lui transmet, pas avant :
+ * tant qu'aucune tentative n'a atteint ce point, un échec (réseau, serveur) laisse le jeton
+ * intact et un nouvel essai peut le réutiliser sans redemander l'autorisation système.
  */
 class OverlayService : Service() {
 
@@ -113,6 +120,9 @@ class OverlayService : Service() {
     private val liveKitScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
     private var screenAudioCapturer: ScreenAudioCapturer? = null
     private var micAudioTrack: LocalAudioTrack? = null
+    // Protège contre un double démarrage (double-tap, ou retry appelé deux fois) pendant qu'une
+    // tentative de démarrage du live est déjà en cours (RPC ou connexion LiveKit en attente).
+    private var liveStarting = false
 
     private var chatPoll: Runnable? = null
     private val nameCache = HashMap<String, String>()
@@ -152,11 +162,33 @@ class OverlayService : Service() {
                     showBubble()
                     refreshMatchState()
                     startMatchPoll()
+                    requestBatteryOptimizationExemptionIfNeeded()
                 }
                 isRunning = true
             }
         }
         return START_STICKY
+    }
+
+    /** Demande une seule fois (par lancement de la bulle) l'exemption d'optimisation de
+     *  batterie : sans cette invite système explicite, la permission déclarée dans le manifeste
+     *  (REQUEST_IGNORE_BATTERY_OPTIMIZATIONS) n'a aucun effet, et Android (Doze/App Standby, ou
+     *  les gestionnaires de batterie propriétaires type EMUI/Tecno/Infinix encore plus agressifs)
+     *  peut tuer ce service pendant un live, coupant la diffusion sans prévenir. Ne redemande
+     *  rien si l'exemption est déjà accordée ou si le joueur l'a déjà refusée dans ce lancement. */
+    private fun requestBatteryOptimizationExemptionIfNeeded() {
+        try {
+            val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (pm.isIgnoringBatteryOptimizations(packageName)) return
+            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                data = Uri.parse("package:$packageName")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            // Pas grave si le téléphone ne supporte pas ce dialogue : le live continue, juste
+            // plus exposé à être tué en arrière-plan sur ce modèle précis.
+        }
     }
 
     // ---------------------------------------------------------------- notification
@@ -255,6 +287,7 @@ class OverlayService : Service() {
 
         liveBtn.setOnClickListener {
             if (!isLive && !liveAllowed()) { toast(liveBlockedReason()); return@setOnClickListener }
+            if (!isLive && liveStarting) { toast("Démarrage du live en cours…"); return@setOnClickListener }
             removeView(menuView); menuView = null
             if (isLive) stopLive() else startLive()
         }
@@ -616,6 +649,7 @@ class OverlayService : Service() {
 
     private fun startLive() {
         if (!liveAllowed()) { toast(liveBlockedReason()); return }
+        if (isLive || liveStarting) return // déjà en live, ou une tentative est déjà en cours
         val resultCode = pendingProjectionResultCode
         val data = pendingProjectionData
         if (resultCode == null || data == null || projectionTokenUsed) {
@@ -629,35 +663,45 @@ class OverlayService : Service() {
             requestLiveProjectionAndRetry()
             return
         }
-        try {
-            // Un jeton de MediaProjection est à usage unique pour toute sa durée de vie : on le
-            // marque consommé ICI, avant même de savoir si la capture réussit, car Android ne
-            // permet de toute façon plus aucune nouvelle tentative avec ce même jeton ensuite.
-            //
-            // IMPORTANT : on n'appelle PAS MediaProjectionManager.getMediaProjection(resultCode,
-            // data) ici. Depuis Android 14, passer ce même Intent à getMediaProjection() une
-            // deuxième fois (même juste pour enregistrer un callback, sans créer de
-            // VirtualDisplay) fait échouer la capture réelle avec "Cannot start already started
-            // MediaProjection" au moment où LiveKit la démarre dans connectLiveKit(). LiveKit
-            // doit rester l'unique appelant de getMediaProjection() avec ce jeton.
-            projectionTokenUsed = true
-            isLive = true
-            bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg_live)
-            toast("Live démarré")
-            val fn = if (mode == "room") "start_room_live" else "start_live"
-            val arg = if (mode == "room") "_room" to roomId else "_match" to matchId
-            BubbleHttp.rpc(supabaseUrl, supabaseKey, accessToken, fn, JSONObject().put(arg.first, arg.second)) { text ->
-                val newId = text?.trim()?.trim('"')
-                if (newId.isNullOrEmpty()) {
-                    handler.post { toast("Le live a démarré localement, mais le serveur n'a pas confirmé.") }
-                } else {
-                    sessionId = newId
-                    connectLiveKit(newId, data)
+        liveStarting = true
+        // Optimiste côté UI (icône de la bulle) pendant que le serveur confirme, mais le jeton
+        // de MediaProjection n'est PAS encore marqué consommé ici : voir connectLiveKit(), seul
+        // endroit où il est réellement transmis à LiveKit. Si tout échoue avant ce point,
+        // abortLiveStart() restaure cet état sans avoir rien brûlé.
+        isLive = true
+        bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg_live)
+        toast("Démarrage du live…")
+        val fn = if (mode == "room") "start_room_live" else "start_live"
+        val arg = if (mode == "room") "_room" to roomId else "_match" to matchId
+        BubbleHttp.rpc(supabaseUrl, supabaseKey, accessToken, fn, JSONObject().put(arg.first, arg.second)) { text ->
+            val newId = text?.trim()?.trim('"')
+            if (newId.isNullOrEmpty()) {
+                handler.post {
+                    toast("Le live n'a pas pu démarrer (serveur indisponible), réessaie.")
+                    abortLiveStart(alreadyServerSide = false)
                 }
+            } else {
+                sessionId = newId
+                connectLiveKit(newId, data)
             }
-            pluginRef?.emit("liveStateChanged", JSObject().put("live", true))
-        } catch (e: Exception) {
-            toast("Impossible de démarrer le live : ${e.message}")
+        }
+    }
+
+    /** Annule proprement une tentative de démarrage du live qui n'est jamais allée au bout
+     *  (RPC serveur en échec, jeton LiveKit refusé, ou connexion LiveKit en erreur) : remet
+     *  l'état local et l'icône de la bulle à "pas en live", prévient le JS, et — si le serveur
+     *  avait déjà créé la session (alreadyServerSide) — referme aussi cette session côté base
+     *  de données pour ne pas laisser un "live fantôme" visible dans l'onglet Live alors
+     *  qu'aucune vidéo ne sera jamais diffusée. */
+    private fun abortLiveStart(alreadyServerSide: Boolean) {
+        liveStarting = false
+        isLive = false
+        bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg)
+        pluginRef?.emit("liveStateChanged", JSObject().put("live", false))
+        if (alreadyServerSide) {
+            val stopFn = if (mode == "room") "stop_room_live" else "stop_live"
+            val stopArg = if (mode == "room") "_room" to roomId else "_match" to matchId
+            BubbleHttp.rpc(supabaseUrl, supabaseKey, accessToken, stopFn, JSONObject().put(stopArg.first, stopArg.second))
         }
     }
 
@@ -679,7 +723,11 @@ class OverlayService : Service() {
         handler.post { startLive() }
     }
 
-    /** Récupère un jeton LiveKit auprès du serveur Arena, puis publie l'écran capturé ci-dessus comme flux vidéo. */
+    /** Récupère un jeton LiveKit auprès du serveur Arena, puis publie l'écran capturé ci-dessus
+     *  comme flux vidéo. La session serveur existe déjà à ce stade (créée par start_live/
+     *  start_room_live dans startLive()) : tout échec à partir d'ici doit donc refermer cette
+     *  session côté serveur (abortLiveStart(alreadyServerSide = true)) pour éviter un live
+     *  fantôme visible dans l'onglet Live sans aucune vidéo réelle. */
     private fun connectLiveKit(sid: String, projectionData: Intent) {
         BubbleHttp.edgeFunction(
             supabaseUrl, supabaseKey, accessToken, "livekit-token",
@@ -689,26 +737,62 @@ class OverlayService : Service() {
             val url = json?.optString("url")
             val tok = json?.optString("token")
             if (url.isNullOrEmpty() || tok.isNullOrEmpty()) {
-                handler.post { toast("Diffusion vidéo indisponible pour l'instant (jeton refusé).") }
+                handler.post {
+                    toast("Diffusion vidéo indisponible pour l'instant (jeton refusé).")
+                    abortLiveStart(alreadyServerSide = true)
+                }
                 return@edgeFunction
             }
             liveKitScope.launch {
+                var r: Room? = null
                 try {
-                    val r = LiveKit.create(applicationContext)
+                    r = LiveKit.create(applicationContext)
                     liveKitRoom = r
                     r.connect(url, tok)
-                    // C'est ICI, et seulement ici, que getMediaProjection() est appelé avec ce
-                    // jeton (en interne par LiveKit) — voir la note en tête de fichier. Le
-                    // callback onStop remplace l'enregistrement qu'on faisait nous-mêmes avant
-                    // sur notre propre MediaProjection.
+                    registerRoomListener(r)
+                    // Jeton de MediaProjection : marqué consommé seulement MAINTENANT, juste
+                    // avant de le transmettre à LiveKit — seul endroit où Android l'échange
+                    // réellement (via getMediaProjection(), en interne à setScreenShareEnabled).
+                    // Si tout échoue avant ce point (ci-dessus), le jeton reste valide.
+                    projectionTokenUsed = true
                     r.localParticipant.setScreenShareEnabled(
                         true,
                         ScreenCaptureParams(projectionData, onStop = { if (isLive) handler.post { stopLive() } })
                     )
                     if (audioAllowed) startLiveAudio(r)
-                    toast("Diffusion vidéo en direct active.")
+                    handler.post {
+                        liveStarting = false
+                        toast("Diffusion vidéo en direct active.")
+                        pluginRef?.emit("liveStateChanged", JSObject().put("live", true))
+                    }
                 } catch (e: Exception) {
-                    toast("Connexion vidéo impossible : ${e.message}")
+                    val room = r
+                    liveKitRoom = null
+                    try { room?.disconnect() } catch (_: Exception) {}
+                    handler.post {
+                        toast("Connexion vidéo impossible : ${e.message}")
+                        abortLiveStart(alreadyServerSide = true)
+                    }
+                }
+            }
+        }
+    }
+
+    /** Écoute les événements de la salle LiveKit pour réagir à une coupure de connexion (réseau
+     *  faible, serveur, etc.) : LiveKit tente déjà plusieurs reconnexions automatiques en
+     *  interne, et n'émet Disconnected qu'une fois ces tentatives épuisées — à ce moment-là, le
+     *  live est réellement terminé côté diffusion, donc on aligne l'état local et le serveur
+     *  dessus au lieu de laisser la bulle croire à tort qu'elle diffuse toujours. */
+    private fun registerRoomListener(r: Room) {
+        liveKitScope.launch {
+            r.events.collect { event ->
+                if (event is RoomEvent.Disconnected && liveKitRoom === r) {
+                    handler.post {
+                        if (isLive) {
+                            toast("Connexion vidéo perdue, live arrêté.")
+                            stopLive()
+                        }
+                    }
                 }
             }
         }
@@ -762,6 +846,7 @@ class OverlayService : Service() {
     }
 
     private fun stopLive() {
+        liveStarting = false
         isLive = false
         disconnectLiveKit()
         bubbleView?.findViewById<TextView>(R.id.arenaBubbleFace)?.setBackgroundResource(R.drawable.arena_bubble_bg)
