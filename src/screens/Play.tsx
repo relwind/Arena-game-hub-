@@ -313,6 +313,12 @@ export function RoomPlay({ id }: { id: string }) {
     setBubbleShown(false); setBubbleLive(false)
     nav.tab('play')
   }
+  // « Ouvrir le jeu directement » n'a de sens que comme solution de repli : si la bulle n'est
+  // pas disponible du tout (web), ou si elle est déjà ouverte (le joueur a bien suivi le
+  // conseil ci-dessus et ce bouton est alors juste un raccourci pratique). Le montrer alors que
+  // la bulle est disponible mais pas encore ouverte contredisait le message juste au-dessus
+  // qui conseille justement de l'ouvrir avant d'aller sur eFootball.
+  const canOpenGameDirectly = !overlayAvailable() || bubbleShown
   return (
     <section className="screen">
       <Top title={closed ? 'Partie terminée' : 'En cours de partie'} back={false} right={!closed && <span className="badge b-live">● LIVE</span>} />
@@ -338,7 +344,7 @@ export function RoomPlay({ id }: { id: string }) {
       ) : (
         <div className="small muted" style={{ marginBottom: 10 }}>🫧 La bulle flottante n'est disponible que dans l'application Android installée (pas dans un navigateur).</div>
       ))}
-      {!closed && <button className="btn ghost" style={{ marginBottom: 10 }} onClick={() => openEfootball(toast)}>Ouvrir le jeu directement</button>}
+      {!closed && canOpenGameDirectly && <button className="btn ghost" style={{ marginBottom: 10 }} onClick={() => openEfootball(toast)}>Ouvrir le jeu directement</button>}
       <div className="card small muted" style={{ marginBottom: 10 }}>
         {opp.length > 0 ? 'Joue ta partie dans eFootball avec le code de salle, puis reviens ici pour la terminer.' : 'Joue ta partie solo dans eFootball, puis reviens ici pour la terminer.'}
       </div>
