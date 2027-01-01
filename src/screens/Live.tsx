@@ -1,15 +1,21 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { sb } from '../lib/supabase'
-import { useApp, useLoad, q, Top, Spin, errMsg, namesOf, fmt } from '../lib/ui'
+import { useApp, useLoad, q, Top, Spin, ErrBox, errMsg, namesOf, fmt } from '../lib/ui'
 
 export function Live() {
   const { nav } = useApp()
-  const { data, loading } = useLoad(async () => {
+  const { data, loading, err } = useLoad(async () => {
     // La RLS ne renvoie déjà que les lives que ce joueur a le droit de voir
     // (match de compétition, salle dont il est membre, ou salle ouverte à "tous"/"amis").
     const ls = await q<any[]>(sb.from('live_sessions').select('id,match_id,room_id,competition_id,status,delay_seconds,started_at').eq('status', 'live').order('started_at', { ascending: false }).limit(30))
-    const ms = ls.length ? await q<any[]>(sb.from('matches').select('id,player_a,player_b').in('id', ls.map((l) => l.match_id).filter(Boolean))) : []
-    const cs = ls.length ? await q<any[]>(sb.from('competitions').select('id,name').in('id', ls.map((l) => l.competition_id).filter(Boolean))) : []
+    // .in('id', []) avec une liste vide (ex. : que des lives de salles amicales, donc aucun
+    // match_id/competition_id) pouvait faire échouer la requête selon les cas — l'écran
+    // affichait alors silencieusement "Aucun live" au lieu du vrai problème. On ne fait ces
+    // requêtes que si la liste d'ids n'est pas vide.
+    const matchIds = Array.from(new Set(ls.map((l) => l.match_id).filter(Boolean)))
+    const compIds = Array.from(new Set(ls.map((l) => l.competition_id).filter(Boolean)))
+    const ms = matchIds.length ? await q<any[]>(sb.from('matches').select('id,player_a,player_b').in('id', matchIds)) : []
+    const cs = compIds.length ? await q<any[]>(sb.from('competitions').select('id,name').in('id', compIds)) : []
     const roomIds = ls.map((l) => l.room_id).filter(Boolean)
     const rps = roomIds.length ? await q<any[]>(sb.from('room_players').select('room_id,user_id').in('room_id', roomIds)) : []
     const names = await namesOf([...ms.flatMap((m) => [m.player_a, m.player_b]), ...rps.map((r) => r.user_id)])
@@ -20,7 +26,8 @@ export function Live() {
       <Top title="Live" back={false} />
       {loading && !data ? <Spin /> : (
         <div className="stack">
-          {!data?.ls.length && <div className="card small muted">Aucun live en ce moment. Les joueurs choisissent eux-mêmes de diffuser leur écran depuis la bulle flottante.</div>}
+          <ErrBox text={err} />
+          {!err && !data?.ls.length && <div className="card small muted">Aucun live en ce moment. Les joueurs choisissent eux-mêmes de diffuser leur écran depuis la bulle flottante.</div>}
           {data?.ls.map((l: any) => {
             const m = data.ms.find((x: any) => x.id === l.match_id)
             const c = data.cs.find((x: any) => x.id === l.competition_id)
